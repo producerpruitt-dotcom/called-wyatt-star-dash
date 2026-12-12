@@ -16,6 +16,7 @@ Along the way:
 - Jump over Christmas trees. Their tops are springy.
 - Land on snowmen to knock them over. Running into one costs a heart.
 - Grab stars and answer their questions. There are over 100 questions on math, science, animals, geography, history, words, art and music, and they get harder each level.
+- Every right answer earns a snowball. Throw snowballs at the yeti (or at snowmen) with the THROW button, or F on a computer.
 - Get three right in a row for a power-up: Super jump or Snow shield.
 - Find the secret star hidden in each level.
 - Beat the yeti at the end of every level by stomping his head (from 4 stomps on level 1 up to 12 on level 6). Dodge his snowballs, jump over the shockwave when he lands, and get out of the way when he charges. Level 6 ends with The Biggest Yeti in the Whole Entire World.
@@ -24,6 +25,6 @@ Along the way:
 
 Each level plays classical background music: Bach's Minuet in G, Mozart's Eine kleine Nachtmusik, Beethoven's Ode to Joy, Grieg's Morning Mood, Beethoven's Für Elise, Brahms's Lullaby and Pachelbel's Canon. The Music and Sounds buttons turn each one on or off. The high score is saved on the device. Finishing the game opens a special surprise.
 
-**On iPhone:** Hold ▶ to run, and tap JUMP (twice for a double jump). Turn the phone sideways for a bigger screen. Tip: in Safari, tap Share → Add to Home Screen so it opens like an app.
+**On iPhone:** Hold ▶ to run, tap JUMP (twice for a double jump), and tap THROW to throw a snowball. Turn the phone sideways for a bigger screen. Tip: in Safari, tap Share → Add to Home Screen so it opens like an app.
 
-**On a computer:** Use the arrow keys to run, and Space to jump.
+**On a computer:** Use the arrow keys to run, Space to jump, and F to throw a snowball.
