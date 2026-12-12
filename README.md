@@ -12,12 +12,12 @@ Along the way:
 
 - Jump over Christmas trees. Their tops are springy.
 - Land on snowmen to knock them over. Running into one costs a heart.
-- Grab stars and answer their questions. The questions get harder each level.
+- Grab stars and answer their questions. There are over 100 questions on math, science, animals, geography, history, words, art and music, and they get harder each level.
 - Get three right in a row for a power-up: Super jump or Snow shield.
 - Find the secret star hidden in each level.
 - Pick from eight cape designs.
 
-The game has sound effects, and the high score is saved on the device. Finishing the game opens a special surprise.
+Each level plays classical background music: Bach's Minuet in G, Mozart's Eine kleine Nachtmusik, Beethoven's Ode to Joy and Pachelbel's Canon. The music button switches between music, sounds only and muted. The high score is saved on the device. Finishing the game opens a special surprise.
 
 **On iPhone:** Hold ▶ to run, and tap JUMP (twice for a double jump). Turn the phone sideways for a bigger screen. Tip: in Safari, tap Share → Add to Home Screen so it opens like an app.
 

@@ -133,14 +133,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     <span><span id="hLeft">0/7</span> stars</span>
     <span class="lvl" id="hLvl">Level 1: Snowy Village</span>
     <span class="hp" id="hHp">♥♥♥</span>
-    <button class="snd" id="snd" aria-pressed="true">Sound on</button>
+    <button class="snd" id="snd" aria-pressed="true">Music on</button>
   </div>
   <div class="stage" id="stage"><canvas id="c" aria-label="Game screen"></canvas></div>
   <div class="pad" aria-label="Touch controls">
     <div class="dir"><div class="z" id="zl" aria-label="Left">◀</div><div class="z" id="zr" aria-label="Right">▶</div></div>
     <div class="z jump" id="zj" aria-label="Jump">JUMP</div>
   </div>
-  <p class="hint touch">Hold ▶ to run to the big present at the end. Tap JUMP twice for a double jump over tall trees. Land on snowmen to knock them over. Turn your phone sideways for a bigger screen.</p>
+  <p class="hint touch">Hold ▶ to run to the big present at the end. Tap JUMP twice for a double jump over tall trees. Land on snowmen to knock them over. Turn your phone sideways for a bigger screen. The music button switches between music, sounds only and muted.</p>
   <p class="hint keys">Run with <kbd>←</kbd> <kbd>→</kbd>, jump with <kbd>Space</kbd> and press it again in the air for a double jump. Reach the big present at the end of each level.</p>
 </div>
 
@@ -202,54 +202,111 @@ const QS={
 1:[
  ['What is 25 × 4?',['100','75','125','90'],'Math'],
  ['What is 9 × 6?',['54','56','45','63'],'Math'],
+ ['What is 6 × 3?',['18','16','21','9'],'Math'],
+ ['What is 8 + 7?',['15','14','16','13'],'Math'],
+ ['What is 50 − 18?',['32','42','38','28'],'Math'],
  ['How many minutes are in 2 hours?',['120','100','60','200'],'Math'],
+ ['How many hours are in one day?',['24','12','60','20'],'Math'],
  ['How many sides do 3 triangles have in all?',['9','6','12','3'],'Math'],
+ ['How many wheels does a tricycle have?',['3','2','4','5'],'Math'],
+ ['Which shape has 4 equal sides and 4 square corners?',['Square','Triangle','Circle','Oval'],'Math'],
  ['How many legs does a spider have?',['8','6','10','4'],'Science'],
  ['Which planet is called the Red Planet?',['Mars','Venus','Mercury','Jupiter'],'Science'],
  ['What force pulls things down to Earth?',['Gravity','Magnetism','Friction','Wind'],'Science'],
  ['Which is a mammal?',['Dolphin','Shark','Penguin','Frog'],'Science'],
  ['What is the closest star to Earth?',['The Sun','The North Star','Sirius','The Moon'],'Science'],
+ ['What do caterpillars grow up to become?',['Butterflies','Bees','Spiders','Beetles'],'Science'],
+ ['What do you call water when it freezes?',['Ice','Steam','Fog','Rain'],'Science'],
+ ['What planet do we live on?',['Earth','Mars','Saturn','Venus'],'Science'],
+ ['Which animal is the tallest in the world?',['Giraffe','Elephant','Horse','Camel'],'Animals'],
+ ['What do bees make?',['Honey','Milk','Butter','Juice'],'Animals'],
+ ['Which animal is called the king of the jungle?',['Lion','Tiger','Bear','Gorilla'],'Animals'],
  ['What is the capital of Texas?',['Austin','Houston','Dallas','San Antonio'],'Geography'],
  ['How many continents are there?',['7','5','6','8'],'Geography'],
  ['What is the plural of “mouse”?',['Mice','Mouses','Meese','Mousies'],'Words'],
  ['Which word is a verb?',['Jump','Happy','Blue','Table'],'Words'],
  ['A word that means the same as “quick” is…',['Fast','Slow','Loud','Heavy'],'Words'],
+ ['What is the opposite of “hot”?',['Cold','Warm','Wet','Bright'],'Words'],
+ ['What color do you get when you mix blue and yellow?',['Green','Purple','Orange','Brown'],'Art'],
+ ['What color do you get when you mix red and white?',['Pink','Purple','Orange','Gray'],'Art'],
+ ['Which instrument has black and white keys?',['Piano','Drum','Trumpet','Guitar'],'Music'],
+ ['Which instrument do you play with a bow?',['Violin','Flute','Drum','Trumpet'],'Music'],
+ ['How many days are in a week?',['7','5','6','10'],'Time'],
+ ['Which month comes right after November?',['December','October','January','March'],'Time'],
  ['How many reindeer pull Santa’s sleigh, counting Rudolph?',['9','8','12','6'],'Holiday']
 ],
 2:[
  ['What is 7 × 8?',['56','54','48','64'],'Math'],
+ ['What is 6 × 7?',['42','36','48','49'],'Math'],
  ['What is 144 ÷ 12?',['12','14','11','10'],'Math'],
+ ['What is 81 ÷ 9?',['9','8','7','11'],'Math'],
+ ['What is 1,000 + 250?',['1,250','1,025','1,500','1,350'],'Math'],
  ['Round 4,678 to the nearest hundred.',['4,700','4,600','5,000','4,680'],'Math'],
  ['A shape with 6 sides is called a…',['Hexagon','Pentagon','Octagon','Heptagon'],'Math'],
+ ['How many sides does an octagon have?',['8','6','10','7'],'Math'],
  ['Which fraction is biggest?',['1/2','1/3','1/4','1/8'],'Math'],
+ ['How many quarters make one dollar?',['4','5','10','2'],'Math'],
+ ['How many centimeters are in one meter?',['100','10','1,000','12'],'Math'],
  ['If you have 3 presents and get 4 more each day for 2 days, how many do you have?',['11','10','7','14'],'Math'],
  ['What is the largest planet in our solar system?',['Jupiter','Saturn','Earth','Neptune'],'Science'],
+ ['Which planet is closest to the Sun?',['Mercury','Venus','Earth','Mars'],'Science'],
  ['Water freezes at how many degrees Fahrenheit?',['32°','0°','100°','50°'],'Science'],
  ['What part of a plant soaks up water from the soil?',['Roots','Leaves','Flowers','Seeds'],'Science'],
  ['Ice melting into water is a change from solid to…',['Liquid','Gas','Plasma','Solid'],'Science'],
+ ['What gas do people need to breathe in to live?',['Oxygen','Helium','Carbon dioxide','Steam'],'Science'],
+ ['What is the largest animal that has ever lived?',['Blue whale','African elephant','T. rex','Giraffe'],'Animals'],
+ ['Which of these birds cannot fly?',['Penguin','Eagle','Robin','Owl'],'Animals'],
+ ['Animals that are awake at night and sleep in the day are called…',['Nocturnal','Hibernating','Migrating','Aquatic'],'Animals'],
  ['Which is the largest ocean?',['Pacific','Atlantic','Indian','Arctic'],'Geography'],
  ['Which continent is Egypt in?',['Africa','Asia','Europe','South America'],'Geography'],
  ['What is the capital of the United States?',['Washington, D.C.','New York City','Austin','Chicago'],'Geography'],
+ ['In which city is the Statue of Liberty?',['New York City','Boston','Chicago','Los Angeles'],'Geography'],
+ ['Who was the first President of the United States?',['George Washington','Abraham Lincoln','Thomas Jefferson','John Adams'],'History'],
  ['Which is a complete sentence?',['The dog ran home.','Ran home fast.','The big dog.','Because it snowed.'],'Words'],
  ['Which word is spelled correctly?',['Because','Becuase','Becawse','Beacause'],'Words'],
+ ['In “She ran quickly,” what kind of word is “quickly”?',['Adverb','Noun','Verb','Adjective'],'Words'],
+ ['What is the opposite of “generous”?',['Selfish','Kind','Giving','Happy'],'Words'],
+ ['Who wrote the famous tune “Ode to Joy”?',['Beethoven','Mozart','Bach','Elvis'],'Music'],
+ ['How many strings does a violin have?',['4','6','5','3'],'Music'],
+ ['How many players does a soccer team have on the field?',['11','9','5','15'],'Sports'],
  ['Snowflakes almost always have how many points or sides?',['6','5','8','4'],'Holiday']
 ],
 3:[
  ['What is 3/4 written as a decimal?',['0.75','0.34','0.4','0.7'],'Math'],
  ['What is 12 × 12?',['144','124','132','154'],'Math'],
+ ['What is 7 × 9?',['63','56','72','64'],'Math'],
  ['What is 1/2 + 1/4?',['3/4','2/6','1/6','2/4'],'Math'],
+ ['What is 2/3 of 12?',['8','6','4','9'],'Math'],
+ ['What is 10% of 50?',['5','10','50','0.5'],'Math'],
  ['A square has sides 5 cm long. What is its perimeter?',['20 cm','25 cm','10 cm','15 cm'],'Math'],
  ['How many seconds are in 3 minutes?',['180','300','120','360'],'Math'],
  ['Which of these is a prime number?',['7','9','15','21'],'Math'],
  ['What is 1,000 − 365?',['635','745','665','535'],'Math'],
+ ['In 4,512, what is the 4 worth?',['4,000','400','40','4'],'Math'],
+ ['How many degrees are in a right angle?',['90','45','180','360'],'Math'],
  ['What do plants take in from the air to make food?',['Carbon dioxide','Oxygen','Helium','Smoke'],'Science'],
  ['Which organ pumps blood around your body?',['Heart','Lungs','Brain','Stomach'],'Science'],
+ ['Which bone protects your brain?',['Skull','Ribs','Spine','Femur'],'Science'],
  ['What is the hottest layer of the Earth?',['Inner core','Crust','Mantle','Outer core'],'Science'],
- ['An animal that eats only plants is called a…',['Herbivore','Carnivore','Omnivore','Predator'],'Science'],
+ ['Which planet has the biggest, brightest rings?',['Saturn','Mars','Earth','Mercury'],'Science'],
+ ['What is the chemical formula for water?',['H2O','CO2','O2','NaCl'],'Science'],
+ ['Which travels fastest?',['Light','Sound','A jet plane','A cheetah'],'Science'],
+ ['An animal that eats only plants is called a…',['Herbivore','Carnivore','Omnivore','Predator'],'Animals'],
  ['What is the capital of Canada?',['Ottawa','Toronto','Vancouver','Montreal'],'Geography'],
  ['Which state is the biggest in the United States?',['Alaska','Texas','California','Montana'],'Geography'],
+ ['How many states are in the United States?',['50','48','52','45'],'Geography'],
+ ['What is the imaginary line around the middle of the Earth called?',['Equator','North Pole','Prime meridian','Horizon'],'Geography'],
+ ['What is the largest hot desert in the world?',['Sahara','Gobi','Mojave','Kalahari'],'Geography'],
+ ['In what year was the Declaration of Independence signed?',['1776','1492','1812','1865'],'History'],
+ ['Who painted the Mona Lisa?',['Leonardo da Vinci','Pablo Picasso','Vincent van Gogh','Claude Monet'],'Art'],
  ['A group of wolves is called a…',['Pack','Herd','Flock','School'],'Words'],
- ['Which word is an adjective?',['Sparkly','Sparkle','Sparkling quickly','Sparkled'],'Words'],
+ ['Which word is an adjective?',['Sparkly','Sparkle','Sparkled','Sparkles'],'Words'],
+ ['What is the past tense of “freeze”?',['Froze','Freezed','Frozed','Freezing'],'Words'],
+ ['Which word means the same as “enormous”?',['Gigantic','Tiny','Narrow','Quiet'],'Words'],
+ ['Words like “sea” and “see” that sound the same but mean different things are called…',['Homophones','Synonyms','Antonyms','Verbs'],'Words'],
+ ['Which composer wrote the music for The Nutcracker ballet?',['Tchaikovsky','Beethoven','Mozart','Bach'],'Music'],
+ ['Which famous composer kept writing music after he became deaf?',['Beethoven','Mozart','Vivaldi','Chopin'],'Music'],
+ ['Mozart was a famous composer from which country?',['Austria','Mexico','Japan','Canada'],'Music'],
  ['In which month is the shortest day of the year in the United States?',['December','March','June','October'],'Holiday']
 ]};
 for(const k in QS)QS[k]=QS[k].map(([q,a,c])=>({q,a,c}));
@@ -281,12 +338,12 @@ function load_(k,d){try{const v=localStorage.getItem('wsd-'+k);return v==null?d:
 function save_(k,v){try{localStorage.setItem('wsd-'+k,v)}catch(e){}}
 let best=+load_('best',0)||0;
 cape=CAPES[load_('cape','blue')]?load_('cape','blue'):'blue';
-let soundOn=load_('sound','1')==='1';
+let sndMode=+load_('snd','2');if(![0,1,2].includes(sndMode))sndMode=2;
 
 /* ---------- sound: tiny synth, no files needed ---------- */
 let ac=null;
 function audio(){
-  if(!soundOn)return null;
+  if(sndMode===0)return null;
   try{
     if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}
     if(ac.state==='suspended')ac.resume();
@@ -319,9 +376,68 @@ const sfx={
   over:()=>[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',i*.22,.09))
 };
 const sndBtn=$('snd');
-function sndPaint(){sndBtn.textContent=soundOn?'Sound on':'Sound off';sndBtn.setAttribute('aria-pressed',soundOn)}
-sndBtn.addEventListener('click',()=>{soundOn=!soundOn;save_('sound',soundOn?'1':'0');sndPaint();if(soundOn)sfx.star()});
+/* one button cycles: music and sounds, then sounds only, then muted */
+function sndPaint(){sndBtn.textContent=['Muted','Music off','Music on'][sndMode];sndBtn.setAttribute('aria-pressed',sndMode>0)}
+sndBtn.addEventListener('click',()=>{sndMode=(sndMode+2)%3;save_('snd',sndMode);sndPaint();if(sndMode>0)sfx.star();if(sndMode===2)resumeSong();});
 sndPaint();
+
+/* ---------- classical background music, played by the same little synth ----------
+   All four pieces are centuries old and free to use. */
+const NOTE={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+function hz(n){const m=n.match(/^([A-G]#?)(\d)$/);return 440*Math.pow(2,(NOTE[m[1]]+12*(+m[2]+1)-69)/12)}
+function seq(str){return str.trim().split(/\s+/).map(tk=>{const [n,b]=tk.split(':');return [n==='R'?0:hz(n),+(b||1)]})}
+const SONGS={
+ minuet:{title:'Minuet in G, from Bach’s notebook',bpm:126,
+  mel:seq(`D5 G4:.5 A4:.5 B4:.5 C5:.5 D5 G4 G4 E5 C5:.5 D5:.5 E5:.5 F#5:.5 G5 G4 G4 C5 D5:.5 C5:.5 B4:.5 A4:.5 B4 C5:.5 B4:.5 A4:.5 G4:.5 F#4 G4:.5 A4:.5 B4:.5 G4:.5 A4:3
+   D5 G4:.5 A4:.5 B4:.5 C5:.5 D5 G4 G4 E5 C5:.5 D5:.5 E5:.5 F#5:.5 G5 G4 G4 C5 D5:.5 C5:.5 B4:.5 A4:.5 B4 C5:.5 B4:.5 A4:.5 G4:.5 A4 B4:.5 A4:.5 G4:.5 F#4:.5 G4:3`),
+  bass:seq(`G3:3 B3:3 C4:3 B3:3 A3:3 G3:3 D3:3 D3:3 G3:3 B3:3 C4:3 B3:3 A3:3 G3:3 D3:3 G3:3`)},
+ nacht:{title:'Eine kleine Nachtmusik, by Mozart',bpm:132,
+  mel:seq(`G4 R:.5 D4:.5 G4 R:.5 D4:.5 G4:.5 D4:.5 G4:.5 B4:.5 D5:2 C5 R:.5 A4:.5 C5 R:.5 A4:.5 C5:.5 A4:.5 F#4:.5 A4:.5 D4:2
+   G4 R:.5 D4:.5 G4 R:.5 D4:.5 G4:.5 D4:.5 G4:.5 B4:.5 D5:2 C5 R:.5 A4:.5 C5 R:.5 A4:.5 C5:.5 A4:.5 F#4:.5 A4:.5 G4:2`),
+  bass:seq(`G3:4 G3:4 D3:4 D3:4 G3:4 G3:4 D3:4 G3:4`)},
+ ode:{title:'Ode to Joy, by Beethoven',bpm:132,
+  mel:seq(`E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 E5:1.5 D5:.5 D5:2
+   E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 D5:1.5 C5:.5 C5:2
+   D5 D5 E5 C5 D5 E5:.5 F5:.5 E5 C5 D5 E5:.5 F5:.5 E5 D5 C5 D5 G4:2
+   E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 D5:1.5 C5:.5 C5:2`),
+  bass:seq(`C3:4 G3:4 C3:4 G3:4 C3:4 G3:4 C3:2 G3:2 C3:4 G3:4 C3:4 G3:4 G3:4 C3:4 G3:4 C3:2 G3:2 C3:4`)},
+ canon:{title:'Canon in D, by Pachelbel',bpm:72,
+  mel:seq(`F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5:2 C#5:2 B4:2 A4:2 G4:2 F#4:2 G4:2 E4:2`),
+  bass:seq(`D3:2 A2:2 B2:2 F#2:2 G2:2 D2:2 G2:2 A2:2 D3:2 A2:2 B2:2 F#2:2 G2:2 D2:2 G2:2 A2:2`)}
+};
+const LEVEL_SONG=['minuet','nacht','ode'];
+let song=null,songId='',mi=0,bi=0,nextMel=0,nextBass=0;
+function noteAt(f,d,at,type,vol){
+  if(!ac||sndMode!==2)return;
+  try{const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,at);
+    gn.gain.setValueAtTime(.0001,at);gn.gain.linearRampToValueAtTime(vol,at+.02);gn.gain.exponentialRampToValueAtTime(.0001,at+d);
+    o.connect(gn);gn.connect(ac.destination);o.start(at);o.stop(at+d+.05)}catch(e){}
+}
+function playSong(id){
+  if(songId===id&&song)return;
+  songId=id;song=SONGS[id];mi=bi=0;
+  const a=audio();if(a){nextMel=nextBass=a.currentTime+.15}
+  if(id!=='canon'&&state==='play'&&p)toast={text:'♪ '+song.title,x:cam+W/2,y:150,t:200};
+}
+function resumeSong(){if(song&&ac){mi=bi=0;nextMel=nextBass=ac.currentTime+.15}}
+function stopMusic(){song=null;songId=''}
+function musicTick(){
+  if(!song||sndMode!==2||!ac||ac.state!=='running')return;
+  const now=ac.currentTime,beat=60/song.bpm;
+  if(nextMel<now-.1){nextMel=nextBass=now+.05}
+  while(nextMel<now+.3){
+    if(mi===0)nextBass=nextMel,bi=0;
+    const [f,b]=song.mel[mi];
+    if(f)noteAt(f,Math.max(.12,b*beat*.92),nextMel,'triangle',.045);
+    nextMel+=b*beat;mi=(mi+1)%song.mel.length;
+  }
+  while(bi<song.bass.length&&nextBass<now+.3){
+    const [f,b]=song.bass[bi];
+    if(f)noteAt(f,b*beat*.9,nextBass,'sine',.05);
+    nextBass+=b*beat;bi++;
+  }
+}
+setInterval(musicTick,50);
 
 /* ---------- cape picker ---------- */
 const capeRow=$('capeRow');
@@ -527,6 +643,7 @@ go.addEventListener('click',()=>{
   if(state==='won'||state==='over')resetRun();
   if(state==='menu'||state==='won'||state==='over'){p=null;load(lv)}
   clearInput();state='play';ov.hidden=true;document.activeElement?.blur?.();
+  songId='';playSong(LEVEL_SONG[lv]);
 });
 function bestLine(){
   ovB.textContent='';
@@ -610,7 +727,7 @@ function update(){
       }
       lives--;sfx.hurt();hudSync();
       if(lives<=0){
-        state='over';const isNew=endRun();sfx.over();
+        state='over';const isNew=endRun();sfx.over();playSong('canon');
         show(isNew?'New high score!':'Oh no, a snowball fight!',`The snowmen won this round. You scored ${score} points. Want to try again?`,'Play again',true);
         return;
       }
@@ -623,7 +740,7 @@ function update(){
   if(p.x+p.w>goal+20){
     const msg=`You found ${starsGot} of ${starsTotal} stars${secret.got?' and the secret star':''}.`;
     if(lv<THEMES.length-1){
-      state='between';lv++;sfx.level();
+      state='between';lv++;sfx.level();playSong('canon');
       show('Level complete!',`${msg} Next up: ${THEMES[lv].name}. The questions get a little harder.`,'Keep going',false);
       p=null;load(lv);
     }else{
@@ -661,7 +778,7 @@ function fxLoop(ts){
 const CAROL=[[392,1],[523,1],[523,.5],[587,.5],[523,.5],[494,.5],[440,1],[440,1],[440,1],[587,1],[587,.5],[659,.5],[587,.5],[523,.5],[494,1],[392,1],[392,1],[659,1],[659,.5],[698,.5],[659,.5],[587,.5],[523,1],[440,1],[392,.5],[392,.5],[440,1],[587,1],[494,1],[523,2.5]];
 function carol(start){let at=start;for(const [f,b] of CAROL){tone(f,b*.3,'triangle',at,.09);tone(f/2,b*.3,'sine',at,.05);at+=b*.32}}
 function finale(isNew){
-  clearInput();
+  clearInput();stopMusic();
   fstats.textContent=`You made it to Santa's workshop with ${score} points${isNew?', a new high score,':''} and found ${secretsFound} of ${THEMES.length} secret stars.`;
   fin.classList.remove('go');fin.hidden=false;void fin.offsetWidth;fin.classList.add('go');
   fxSize();fxParts=[];fxT=0;fxLast=0;fxOn=true;
@@ -672,7 +789,7 @@ function finale(isNew){
 }
 addEventListener('resize',()=>{if(fxOn)fxSize()});
 $('again').addEventListener('click',()=>{
-  fxOn=false;fin.hidden=true;
+  fxOn=false;fin.hidden=true;playSong('canon');
   show('Ready for another run?','Pick a cape and try to beat your high score!','Play again',true);
 });
 
@@ -930,7 +1047,7 @@ function loop(ts){
   while(acc>=STEP){stepWorld();acc-=STEP}
   draw();requestAnimationFrame(loop);
 }
-document.addEventListener('visibilitychange',()=>{last=0;acc=0;clearInput()});
+document.addEventListener('visibilitychange',()=>{last=0;acc=0;clearInput();try{if(ac){if(document.hidden)ac.suspend();else ac.resume()}}catch(e){}});
 
 /* posed opening scene */
 load(0);p.x=330;p.y=250;p.on=false;p.face=1;
