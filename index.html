@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1638">
+<title>Wyatt's Star Dash</title>
+<meta name="claude:search" content="A holiday platform game built for phones. Guide a caped hero in a chosen cape colour across gift-box platforms on a snowy night, collecting stars that each ask a quiz question that gets harder each level, earning power-ups for answer streaks, hunting secret stars and beating a saved high score. Big thumb buttons on iPhone, arrow keys on a computer, with sound effects, like a classic jump-and-collect arcade game.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a kid's Secret Santa gift game
+   IDEA a handheld game on a snowy night, held in two thumbs
+   PICTURE the game itself, filling the screen
+   COLOUR night navy ground, hero red #e8322f, hero blue #2f6ff0, star gold #ffd23f
+   TYPE Lilita One + Nunito
+   LAYOUT phone portrait: title, score, game, big thumb pad below. Phone sideways: game fills screen, pad floats in the corners */
+:root{color-scheme:dark;--bg:#0b1638;--ink:#fff;--red:#e8322f;--blue:#2f6ff0;--gold:#ffd23f;--soft:#c9d6ff;--violet:#c58cff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.app{height:100%;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:4px 14px;flex-wrap:wrap}
+h1{font:400 clamp(28px,7vw,44px)/1.05 "Lilita One",sans-serif;margin:0}
+h1 .r{color:var(--red)}h1 .b{color:#5b93ff}
+.tag{margin:0;font-weight:800;color:var(--soft);font-size:14px}
+.hud{display:flex;align-items:center;gap:12px;font:400 20px "Lilita One",sans-serif;white-space:nowrap}
+.hud .lvl{flex:1;font:800 14px Nunito,sans-serif;color:var(--soft);text-align:center;overflow:hidden;text-overflow:ellipsis}
+.hud .lvl.pow{color:var(--gold);font-size:15px}
+.hud .sc{color:var(--gold)}.hud .hp{color:#ff5a55;letter-spacing:2px}
+.snd{font:800 13px Nunito,sans-serif;padding:6px 10px;min-height:34px;border-radius:10px;background:#22357a;box-shadow:none;color:var(--soft)}
+.snd:active{transform:none;box-shadow:none}
+.stage{flex:1;min-height:0;display:grid;place-items:center}
+canvas{display:block;border-radius:12px;box-shadow:0 0 0 3px #22357a;touch-action:none}
+.pad{display:none;justify-content:space-between;align-items:center;gap:12px;touch-action:none}
+.dir{display:flex;gap:10px}
+.z{display:grid;place-items:center;border-radius:22px;font:400 30px "Lilita One",sans-serif;color:#fff;background:var(--blue);box-shadow:0 5px 0 #173a8c;width:86px;height:86px;touch-action:none}
+.z.jump{background:var(--red);box-shadow:0 5px 0 #8f1715;width:132px;font-size:26px}
+.z.on{transform:translateY(4px);box-shadow:0 1px 0 #173a8c;filter:brightness(1.2)}
+.z.jump.on{box-shadow:0 1px 0 #8f1715}
+.hint{margin:0;text-align:center;color:var(--soft);font-weight:600;font-size:14px}
+kbd{font:800 13px Nunito,sans-serif;background:#22357a;border-radius:6px;padding:1px 6px}
+.touch{display:none}
+@media (pointer:coarse){.pad{display:flex}.touch{display:block}.keys{display:none}}
+@media (orientation:portrait) and (pointer:coarse){
+  .stage{flex:none}
+  .pad{flex:1;min-height:120px;align-items:center}
+  .z{width:min(26vw,110px);height:min(26vw,110px)}
+  .z.jump{width:min(36vw,150px)}
+}
+@media (orientation:landscape) and (max-height:540px) and (pointer:coarse){
+  header,.hint{display:none}
+  .app{padding-block:max(6px,env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-bottom,0px));gap:4px}
+  .hud{font-size:18px}
+  .pad{position:fixed;left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));pointer-events:none;z-index:5}
+  .z{pointer-events:auto;width:76px;height:76px;opacity:.78}
+  .z.jump{width:110px}
+}
+.over{position:fixed;inset:0;z-index:10;display:grid;place-items:center;text-align:center;background:rgba(6,16,43,.92);overflow:auto;padding:max(20px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+.over h2{font:400 clamp(30px,8vw,48px)/1.05 "Lilita One",sans-serif;margin:0 0 10px;color:var(--gold)}
+.over p{margin:0 auto 16px;font-weight:600;max-width:30em;font-size:17px}
+.best{color:var(--soft);font-weight:800}
+.best b{color:var(--gold)}
+button{font:400 22px "Lilita One",sans-serif;border:0;border-radius:14px;cursor:pointer;color:#fff;background:var(--red);padding:14px 34px;min-height:54px;box-shadow:0 4px 0 #8f1715;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #8f1715}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.capes{margin:0 auto 20px}
+.capes p{margin:0 0 8px;font-weight:800;color:var(--soft)}
+.capeRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cape{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 12px 8px;min-width:92px;background:#14245a;box-shadow:0 0 0 2px #22357a;font:800 15px Nunito,sans-serif}
+.cape:active{transform:none;box-shadow:0 0 0 2px #22357a}
+.cape[aria-pressed=true]{box-shadow:0 0 0 3px var(--gold);background:#1c3075}
+.cape i{display:block;width:34px;height:40px;border-radius:6px 6px 14px 14px}
+.quiz .sub{margin:0 0 6px;color:var(--gold);font-weight:800}
+.quiz .q{font:400 clamp(22px,6vw,34px)/1.15 "Lilita One",sans-serif;margin:0 auto 18px;max-width:22em}
+.ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(560px,100%);margin:0 auto}
+.ch button{font-size:clamp(17px,4.6vw,22px);padding:12px 8px;min-height:64px;background:var(--blue);box-shadow:0 4px 0 #173a8c;line-height:1.15}
+.ch button.ok{background:#1f9d55;box-shadow:0 4px 0 #11663a}
+.ch button.no{background:#7a2a2a;box-shadow:0 4px 0 #4a1515}
+.fb{min-height:1.5em;margin:14px auto 12px;font-weight:800;font-size:18px;max-width:28em}
+.fb .pw{display:block;color:var(--gold);font:400 24px "Lilita One",sans-serif;margin-top:6px}
+.streak{display:flex;gap:6px;justify-content:center;margin:0 0 12px}
+.streak span{width:14px;height:14px;border-radius:50%;background:#22357a}
+.streak span.on{background:var(--gold)}
+</style>
+
+<div class="app">
+  <header>
+    <h1>Wyatt's <span class="r">Star</span> <span class="b">Dash</span></h1>
+    <p class="tag">A Secret Santa game, just for Wyatt</p>
+  </header>
+  <div class="hud">
+    <span class="sc">★ <span id="hScore">0</span></span>
+    <span><span id="hLeft">6</span> to go</span>
+    <span class="lvl" id="hLvl">Level 1: Rooftop Hop</span>
+    <span class="hp" id="hHp">♥♥♥</span>
+    <button class="snd" id="snd" aria-pressed="true">Sound on</button>
+  </div>
+  <div class="stage" id="stage"><canvas id="c" aria-label="Game screen"></canvas></div>
+  <div class="pad" aria-label="Touch controls">
+    <div class="dir"><div class="z" id="zl" aria-label="Left">◀</div><div class="z" id="zr" aria-label="Right">▶</div></div>
+    <div class="z jump" id="zj" aria-label="Jump">JUMP</div>
+  </div>
+  <p class="hint touch">Hold ◀ ▶ to run and slide your thumb between them. Tap JUMP twice for a double jump. Every level hides one secret star. Turn your phone sideways for a bigger screen.</p>
+  <p class="hint keys">Run with <kbd>←</kbd> <kbd>→</kbd>, jump with <kbd>Space</kbd>, and press it again in the air for a double jump. Every level hides one secret star.</p>
+</div>
+
+<div class="over" id="over">
+  <div>
+    <h2 id="ovTitle">Ho ho ho, Wyatt!</h2>
+    <p id="ovText">Grab every star on the snowy rooftops and answer its question. Get 3 right in a row for a power-up, and hunt for the secret star hiding in each level. Watch out for the sneaky snowmen!</p>
+    <p class="best" id="ovBest"></p>
+    <div class="capes" id="capes">
+      <p>Pick your cape</p>
+      <div class="capeRow">
+        <button class="cape" data-cape="blue" aria-pressed="true"><i style="background:#2f6ff0"></i>Blue</button>
+        <button class="cape" data-cape="red" aria-pressed="false"><i style="background:#e8322f"></i>Red</button>
+        <button class="cape" data-cape="both" aria-pressed="false"><i style="background:repeating-linear-gradient(135deg,#e8322f 0 8px,#2f6ff0 8px 16px)"></i>Both</button>
+      </div>
+    </div>
+    <button id="go">Play</button>
+  </div>
+</div>
+<div class="over quiz" id="quiz" hidden>
+  <div>
+    <p class="sub" id="qSub">Star question!</p>
+    <p class="q" id="qText"></p>
+    <div class="ch" id="qCh"></div>
+    <p class="fb" id="qFb" aria-live="polite"></p>
+    <div class="streak" id="qStreak" aria-hidden="true"><span></span><span></span><span></span></div>
+    <button id="qGo" hidden>Keep going</button>
+  </div>
+</div>
+
+<script>
+{
+const cv=document.getElementById('c'),g=cv.getContext('2d'),stage=document.getElementById('stage');
+const W=960,H=540,GROUND=490,STEP=1000/60,FPS=60;
+const LEVELS=[
+ {name:'Level 1: Rooftop Hop',plats:[[140,400,150],[360,330,150],[590,270,150],[780,380,140]],stars:[[215,360],[435,290],[665,230],[850,340],[520,450],[880,450]],men:[[600,880]],secret:[905,150]},
+ {name:'Level 2: Present Peaks',plats:[[60,380,120],[250,300,120],[440,220,120],[630,300,120],[810,380,120],[440,400,120]],stars:[[120,340],[310,260],[500,180],[690,260],[870,340],[500,360],[300,450],[700,450]],men:[[200,420],[560,880],[440,560,400]],secret:[38,160]},
+ {name:'Level 3: Sky Sleigh Ride',plats:[[40,410,100],[190,340,100],[340,270,100],[490,200,100],[640,270,100],[790,340,100],[580,420,140],[200,190,90]],stars:[[90,370],[240,300],[390,230],[540,160],[690,230],[840,300],[650,380],[245,150],[120,450],[480,450],[880,450]],men:[[150,440],[520,900],[790,890,340]],secret:[245,70]}
+];
+/* questions by level: tier 1 for level 1, tier 2 for level 2, tier 3 for level 3. The first answer is the right one; buttons are shuffled. */
+const QS={
+1:[
+ ['What is 25 × 4?',['100','75','125','90'],'Math'],
+ ['What is 9 × 6?',['54','56','45','63'],'Math'],
+ ['How many minutes are in 2 hours?',['120','100','60','200'],'Math'],
+ ['How many sides do 3 triangles have in all?',['9','6','12','3'],'Math'],
+ ['How many legs does a spider have?',['8','6','10','4'],'Science'],
+ ['Which planet is called the Red Planet?',['Mars','Venus','Mercury','Jupiter'],'Science'],
+ ['What force pulls things down to Earth?',['Gravity','Magnetism','Friction','Wind'],'Science'],
+ ['Which is a mammal?',['Dolphin','Shark','Penguin','Frog'],'Science'],
+ ['What is the closest star to Earth?',['The Sun','The North Star','Sirius','The Moon'],'Science'],
+ ['What is the capital of Texas?',['Austin','Houston','Dallas','San Antonio'],'Geography'],
+ ['How many continents are there?',['7','5','6','8'],'Geography'],
+ ['What is the plural of “mouse”?',['Mice','Mouses','Meese','Mousies'],'Words'],
+ ['Which word is a verb?',['Jump','Happy','Blue','Table'],'Words'],
+ ['A word that means the same as “quick” is…',['Fast','Slow','Loud','Heavy'],'Words'],
+ ['How many reindeer pull Santa’s sleigh, counting Rudolph?',['9','8','12','6'],'Holiday']
+],
+2:[
+ ['What is 7 × 8?',['56','54','48','64'],'Math'],
+ ['What is 144 ÷ 12?',['12','14','11','10'],'Math'],
+ ['Round 4,678 to the nearest hundred.',['4,700','4,600','5,000','4,680'],'Math'],
+ ['A shape with 6 sides is called a…',['Hexagon','Pentagon','Octagon','Heptagon'],'Math'],
+ ['Which fraction is biggest?',['1/2','1/3','1/4','1/8'],'Math'],
+ ['If you have 3 presents and get 4 more each day for 2 days, how many do you have?',['11','10','7','14'],'Math'],
+ ['What is the largest planet in our solar system?',['Jupiter','Saturn','Earth','Neptune'],'Science'],
+ ['Water freezes at how many degrees Fahrenheit?',['32°','0°','100°','50°'],'Science'],
+ ['What part of a plant soaks up water from the soil?',['Roots','Leaves','Flowers','Seeds'],'Science'],
+ ['Ice melting into water is a change from solid to…',['Liquid','Gas','Plasma','Solid'],'Science'],
+ ['Which is the largest ocean?',['Pacific','Atlantic','Indian','Arctic'],'Geography'],
+ ['Which continent is Egypt in?',['Africa','Asia','Europe','South America'],'Geography'],
+ ['What is the capital of the United States?',['Washington, D.C.','New York City','Austin','Chicago'],'Geography'],
+ ['Which is a complete sentence?',['The dog ran home.','Ran home fast.','The big dog.','Because it snowed.'],'Words'],
+ ['Which word is spelled correctly?',['Because','Becuase','Becawse','Beacause'],'Words'],
+ ['Snowflakes almost always have how many points or sides?',['6','5','8','4'],'Holiday']
+],
+3:[
+ ['What is 3/4 written as a decimal?',['0.75','0.34','0.4','0.7'],'Math'],
+ ['What is 12 × 12?',['144','124','132','154'],'Math'],
+ ['What is 1/2 + 1/4?',['3/4','2/6','1/6','2/4'],'Math'],
+ ['A square has sides 5 cm long. What is its perimeter?',['20 cm','25 cm','10 cm','15 cm'],'Math'],
+ ['How many seconds are in 3 minutes?',['180','300','120','360'],'Math'],
+ ['Which of these is a prime number?',['7','9','15','21'],'Math'],
+ ['What is 1,000 − 365?',['635','745','665','535'],'Math'],
+ ['What do plants take in from the air to make food?',['Carbon dioxide','Oxygen','Helium','Smoke'],'Science'],
+ ['Which organ pumps blood around your body?',['Heart','Lungs','Brain','Stomach'],'Science'],
+ ['What is the hottest layer of the Earth?',['Inner core','Crust','Mantle','Outer core'],'Science'],
+ ['An animal that eats only plants is called a…',['Herbivore','Carnivore','Omnivore','Predator'],'Science'],
+ ['What is the capital of Canada?',['Ottawa','Toronto','Vancouver','Montreal'],'Geography'],
+ ['Which state is the biggest in the United States?',['Alaska','Texas','California','Montana'],'Geography'],
+ ['A group of wolves is called a…',['Pack','Herd','Flock','School'],'Words'],
+ ['Which word is an adjective?',['Sparkly','Sparkle','Sparkling quickly','Sparkled'],'Words'],
+ ['In which month is the shortest day of the year in the United States?',['December','March','June','October'],'Holiday']
+]};
+for(const k in QS)QS[k]=QS[k].map(([q,a,c])=>({q,a,c}));
+const POWERS=[{id:'jump',name:'Super jump',short:'Jump',secs:12},{id:'shield',name:'Snow shield',short:'Shield',secs:15}];
+const CAPES={blue:['#2f6ff0','#e8322f'],red:['#e8322f','#2f6ff0'],both:['stripe','#e8322f']};
+
+let lv=0,p,stars,men,secret,score=0,lives=3,state='menu',t=0,jumpBuf=0,streak=0,rewards=0,power=null,powerT=0,secretsFound=0,toast=null,cape='blue';
+const pools={1:[],2:[],3:[]};
+const keys={},touchDir={L:false,R:false};
+const snow=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.4,s:.4+Math.random()*1.1}));
+const $=id=>document.getElementById(id);
+const ov=$('over'),ovT=$('ovTitle'),ovX=$('ovText'),ovB=$('ovBest'),go=$('go'),capesBox=$('capes');
+const qz=$('quiz'),qText=$('qText'),qCh=$('qCh'),qFb=$('qFb'),qGo=$('qGo'),qSub=$('qSub'),qStreak=$('qStreak');
+
+/* saved on this phone only: high score, cape and sound choice */
+function load_(k,d){try{const v=localStorage.getItem('wsd-'+k);return v==null?d:v}catch(e){return d}}
+function save_(k,v){try{localStorage.setItem('wsd-'+k,v)}catch(e){}}
+let best=+load_('best',0)||0;
+cape=CAPES[load_('cape','blue')]?load_('cape','blue'):'blue';
+let soundOn=load_('sound','1')==='1';
+
+/* ---------- sound: tiny synth, no files needed ---------- */
+let ac=null;
+function audio(){
+  if(!soundOn)return null;
+  try{
+    if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}
+    if(ac.state==='suspended')ac.resume();
+  }catch(e){return null}
+  return ac;
+}
+function tone(f,d,type='square',at=0,vol=.08,slide=0){
+  const a=audio();if(!a)return;
+  try{
+    const o=a.createOscillator(),gn=a.createGain(),s=a.currentTime+at;
+    o.type=type;o.frequency.setValueAtTime(f,s);if(slide)o.frequency.exponentialRampToValueAtTime(slide,s+d);
+    gn.gain.setValueAtTime(vol,s);gn.gain.exponentialRampToValueAtTime(.0001,s+d);
+    o.connect(gn);gn.connect(a.destination);o.start(s);o.stop(s+d+.02);
+  }catch(e){}
+}
+const sfx={
+  jump:()=>tone(330,.14,'square',0,.06,620),
+  jump2:()=>tone(520,.14,'square',0,.06,900),
+  star:()=>{tone(988,.08,'square',0,.07);tone(1319,.16,'square',.07,.07)},
+  secret:()=>[784,988,1175,1568,1976].forEach((f,i)=>tone(f,.12,'triangle',i*.07,.09)),
+  right:()=>{tone(660,.1,'triangle',0,.1);tone(880,.1,'triangle',.1,.1);tone(1320,.22,'triangle',.2,.1)},
+  wrong:()=>{tone(300,.16,'sawtooth',0,.05);tone(220,.26,'sawtooth',.15,.05)},
+  hurt:()=>tone(440,.3,'sawtooth',0,.07,110),
+  bump:()=>tone(200,.12,'triangle',0,.1,400),
+  power:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.1,'square',i*.06,.06)),
+  level:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',i*.12,.1)),
+  win:()=>[784,784,880,784,1047,988].forEach((f,i)=>tone(f,.22,'triangle',i*.2,.1)),
+  over:()=>[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',i*.22,.09))
+};
+const sndBtn=$('snd');
+function sndPaint(){sndBtn.textContent=soundOn?'Sound on':'Sound off';sndBtn.setAttribute('aria-pressed',soundOn)}
+sndBtn.addEventListener('click',()=>{soundOn=!soundOn;save_('sound',soundOn?'1':'0');sndPaint();if(soundOn)sfx.star()});
+sndPaint();
+
+/* ---------- cape picker ---------- */
+const capeBtns=[...document.querySelectorAll('.cape')];
+function capePaint(){capeBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cape===cape))}
+capeBtns.forEach(b=>b.addEventListener('click',()=>{cape=b.dataset.cape;save_('cape',cape);capePaint();sfx.jump2()}));
+capePaint();
+
+/* ---------- crisp canvas sized to fit the stage ---------- */
+function fit(){
+  const r=stage.getBoundingClientRect();
+  let w=r.width,h=w*9/16;
+  if(h>r.height&&r.height>60){h=r.height;w=h*16/9}
+  cv.style.width=w+'px';cv.style.height=h+'px';
+  const d=Math.min(window.devicePixelRatio||1,3);
+  cv.width=Math.round(w*d);cv.height=Math.round(h*d);
+  g.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+  if(state!=='play')draw();
+}
+function sizeStage(){
+  const portrait=matchMedia('(orientation:portrait) and (pointer:coarse)').matches;
+  stage.style.height=portrait?(stage.clientWidth*9/16)+'px':'';
+  fit();
+}
+const stageObs=new ResizeObserver(fit);stageObs.observe(stage);
+addEventListener('resize',sizeStage);addEventListener('orientationchange',()=>setTimeout(sizeStage,250));
+
+/* ---------- questions ---------- */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function clearInput(){for(const k in keys)keys[k]=false;touches.clear();touchDir.L=touchDir.R=false;paint()}
+function streakPaint(){const n=streak%3,full=streak>0&&n===0;[...qStreak.children].forEach((s,i)=>s.classList.toggle('on',full||i<n))}
+function ask(){
+  const tier=lv+1;
+  if(!pools[tier].length)pools[tier]=shuffle(QS[tier]);
+  const Q=pools[tier].pop(),right=Q.a[0];
+  state='quiz';clearInput();
+  qSub.textContent=`Level ${tier} question: ${Q.c}`;qText.textContent=Q.q;qFb.textContent='';qGo.hidden=true;
+  streakPaint();
+  qCh.innerHTML='';
+  shuffle(Q.a).forEach(opt=>{
+    const b=document.createElement('button');b.textContent=opt;
+    b.addEventListener('click',()=>{
+      if(!qGo.hidden)return;
+      const ok=opt===right;
+      [...qCh.children].forEach(x=>{if(x.textContent===right)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+      qFb.textContent='';
+      if(ok){
+        score+=20;streak++;
+        const left=3-(streak%3||3);
+        if(streak%3===0){
+          const P=POWERS[rewards%POWERS.length];rewards++;
+          power=P;powerT=P.secs*FPS;
+          qFb.append('Correct! +20 points. 3 in a row!');
+          const pw=document.createElement('span');pw.className='pw';pw.textContent=`Power-up: ${P.name} for ${P.secs} seconds!`;qFb.append(pw);
+          sfx.power();
+        }else{
+          qFb.textContent=`Correct! +20 points. ${left} more in a row for a power-up!`;
+          sfx.right();
+        }
+      }else{
+        score+=5;streak=0;
+        qFb.textContent=`Nice try! The answer is ${right}. +5 points`;
+        sfx.wrong();
+      }
+      streakPaint();hudSync();
+      qGo.hidden=false;
+    });
+    qCh.appendChild(b);
+  });
+  qz.hidden=false;
+}
+qGo.addEventListener('click',()=>{qz.hidden=true;clearInput();state='play';document.activeElement?.blur?.()});
+
+/* ---------- level setup ---------- */
+function load(i){
+  const L=LEVELS[i];
+  stars=L.stars.map(([x,y])=>({x,y,got:false}));
+  men=L.men.map(([a,b,y])=>({a,b,x:a,y:(y??GROUND),d:1}));
+  secret={x:L.secret[0],y:L.secret[1],got:false};
+  spawn();hudSync();
+}
+function spawn(){p={x:40,y:GROUND-44,vx:0,vy:0,w:30,h:44,on:true,coy:0,jumps:0,face:1,hurt:0}}
+function plats(){return LEVELS[lv].plats}
+function resetRun(){lv=0;score=0;lives=3;streak=0;rewards=0;power=null;powerT=0;secretsFound=0}
+
+/* forgiving jumps: a short grace period after leaving a ledge, and a press just before landing still counts */
+function jump(){
+  if(state!=='play')return;
+  const boost=power&&power.id==='jump'?1.22:1;
+  if(p.on||p.coy<7){p.vy=-12.5*boost;p.on=false;p.coy=99;p.jumps=1;sfx.jump()}
+  else if(p.jumps<2){p.vy=-11*boost;p.jumps=2;sfx.jump2()}
+  else jumpBuf=9;
+}
+
+/* ---------- keyboard ---------- */
+addEventListener('keydown',e=>{
+  if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w'].includes(e.key)&&e.target===document.body)e.preventDefault();
+  if(!keys[e.key]&&(e.key===' '||e.key==='ArrowUp'||e.key==='w'))jump();
+  if(e.key==='Enter'&&!ov.hidden)go.click();
+  keys[e.key]=true;
+});
+addEventListener('keyup',e=>{keys[e.key]=false});
+
+/* ---------- touch pad: every finger is tracked, so one thumb can slide between ◀ ▶ while the other jumps ---------- */
+const zl=$('zl'),zr=$('zr'),zj=$('zj'),touches=new Map();
+function inside(el,x,y,pad=14){const r=el.getBoundingClientRect();return x>=r.left-pad&&x<=r.right+pad&&y>=r.top-pad*2&&y<=r.bottom+pad}
+function paint(){zl.classList.toggle('on',touchDir.L);zr.classList.toggle('on',touchDir.R);zj.classList.toggle('on',[...touches.values()].some(v=>v.j))}
+function recompute(){
+  touchDir.L=touchDir.R=false;
+  const a=zl.getBoundingClientRect(),b=zr.getBoundingClientRect(),mid=(a.right+b.left)/2;
+  for(const v of touches.values()){if(v.j)continue;if(v.x<mid)touchDir.L=true;else touchDir.R=true}
+  paint();
+}
+function tStart(e){
+  e.preventDefault();audio();
+  for(const tc of e.changedTouches){
+    const j=inside(zj,tc.clientX,tc.clientY);
+    const d=inside(zl,tc.clientX,tc.clientY)||inside(zr,tc.clientX,tc.clientY);
+    if(!j&&!d)continue;
+    touches.set(tc.identifier,{x:tc.clientX,y:tc.clientY,j});
+    if(j)jump();
+  }
+  recompute();
+}
+function tMove(e){
+  let hit=false;
+  for(const tc of e.changedTouches){const v=touches.get(tc.identifier);if(v){v.x=tc.clientX;v.y=tc.clientY;hit=true}}
+  if(hit){e.preventDefault();recompute()}
+}
+function tEnd(e){for(const tc of e.changedTouches)touches.delete(tc.identifier);recompute()}
+[zl,zr,zj].forEach(z=>z.addEventListener('touchstart',tStart,{passive:false}));
+document.addEventListener('touchmove',tMove,{passive:false});
+document.addEventListener('touchend',tEnd);document.addEventListener('touchcancel',tEnd);
+[[zl,'L'],[zr,'R']].forEach(([z,k])=>{
+  z.addEventListener('mousedown',()=>{touchDir[k]=true;paint()});
+  z.addEventListener('mouseup',()=>{touchDir[k]=false;paint()});
+  z.addEventListener('mouseleave',()=>{touchDir[k]=false;paint()});
+});
+zj.addEventListener('mousedown',jump);
+document.addEventListener('gesturestart',e=>e.preventDefault());
+cv.addEventListener('touchstart',e=>{e.preventDefault();audio();jump()},{passive:false});
+
+/* ---------- screens ---------- */
+go.addEventListener('click',()=>{
+  audio();
+  if(state==='won'||state==='over')resetRun();
+  if(state==='menu'||state==='won'||state==='over')load(lv);
+  clearInput();state='play';ov.hidden=true;document.activeElement?.blur?.();
+});
+function bestLine(){
+  ovB.textContent='';
+  if(best>0){ovB.append('High score: ');const b=document.createElement('b');b.textContent=best;ovB.append(b)}
+}
+function endRun(){
+  const isNew=score>best;
+  if(isNew){best=score;save_('best',best)}
+  return isNew;
+}
+function show(title,text,btn,pickCape){
+  ovT.textContent=title;ovX.textContent=text;go.textContent=btn;capesBox.hidden=!pickCape;bestLine();ov.hidden=false;clearInput();
+}
+
+/* ---------- HUD lives in the page so it stays readable on a small phone ---------- */
+const hS=$('hScore'),hL=$('hLeft'),hV=$('hLvl'),hH=$('hHp');let hudKey='';
+function hudSync(){
+  const left=stars?stars.filter(s=>!s.got).length:0,secs=power?Math.ceil(powerT/FPS):0;
+  const k=[score,left,lv,lives,power&&power.id,secs].join();
+  if(k===hudKey)return;hudKey=k;
+  hS.textContent=score;hL.textContent=left;hH.textContent='♥'.repeat(Math.max(lives,0));
+  hV.textContent=power?`${power.short} ${secs}s`:LEVELS[lv].name;hV.classList.toggle('pow',!!power);
+}
+
+/* ---------- game logic, 60 steps a second ---------- */
+function update(){
+  const left=keys.ArrowLeft||keys.a||touchDir.L,right=keys.ArrowRight||keys.d||touchDir.R;
+  p.vx=(right?4.4:0)-(left?4.4:0);
+  if(p.vx)p.face=Math.sign(p.vx);
+  p.vy=Math.min(p.vy+.6,14);
+  p.x=Math.max(0,Math.min(W-p.w,p.x+p.vx));
+  const prevBottom=p.y+p.h,was=p.on;p.y+=p.vy;p.on=false;
+  if(p.y<0){p.y=0;p.vy=0}
+  if(p.y+p.h>=GROUND){p.y=GROUND-p.h;p.vy=0;p.on=true}
+  for(const [x,y,w] of plats()){
+    if(p.vy>=0&&prevBottom<=y+1&&p.y+p.h>=y&&p.x+p.w>x+4&&p.x<x+w-4){p.y=y-p.h;p.vy=0;p.on=true}
+  }
+  if(p.on){p.coy=0;p.jumps=0;if(jumpBuf>0){jumpBuf=0;jump()}}
+  else{if(was&&p.vy>=0)p.coy=0;p.coy++}
+  if(jumpBuf>0)jumpBuf--;
+  if(power){powerT--;if(powerT<=0){power=null}hudSync()}
+  if(toast&&--toast.t<=0)toast=null;
+  const cx=p.x+p.w/2,cy=p.y+p.h/2;
+  if(!secret.got&&Math.abs(cx-secret.x)<30&&Math.abs(cy-secret.y)<34){
+    secret.got=true;secretsFound++;score+=50;hudSync();sfx.secret();
+    toast={text:'Secret star! +50',x:secret.x,y:secret.y,t:100};
+  }
+  for(const s of stars){
+    if(!s.got&&Math.abs(cx-s.x)<28&&Math.abs(cy-s.y)<32){s.got=true;hudSync();sfx.star();ask();return}
+  }
+  for(const m of men){
+    m.x+=m.d*(1.1+lv*.25);if(m.x>m.b-34){m.x=m.b-34;m.d=-1}if(m.x<m.a){m.x=m.a;m.d=1}
+    if(!p.hurt&&p.x+p.w>m.x+8&&p.x<m.x+26&&p.y+p.h>m.y-48&&p.y<m.y){
+      if(power&&power.id==='shield'){
+        m.d=p.x+p.w/2<m.x+17?1:-1;m.x+=m.d*26;p.vy=-6;p.hurt=30;sfx.bump();
+        toast={text:'Bonk!',x:m.x+17,y:m.y-70,t:40};continue;
+      }
+      lives--;sfx.hurt();hudSync();
+      if(lives<=0){
+        state='over';const isNew=endRun();sfx.over();
+        show(isNew?'New high score!':'Oh no, a snowball fight!',`The snowmen won this round. You scored ${score} points. Want to try again?`,'Play again',true);
+        return;
+      }
+      spawn();p.hurt=90;
+    }
+  }
+  if(p.hurt)p.hurt--;
+  if(stars.every(s=>s.got)){
+    if(lv<LEVELS.length-1){
+      state='between';lv++;sfx.level();
+      show('Level complete!',`Great job, Wyatt! Next up: ${LEVELS[lv].name}. The questions get a little harder.`,'Keep going',false);
+    }else{
+      state='won';const isNew=endRun();sfx.win();
+      show(isNew?'Merry Christmas, Wyatt! New high score!':'Merry Christmas, Wyatt!',`You collected every star with ${score} points and found ${secretsFound} of ${LEVELS.length} secret stars. Love, your Secret Santa.`,'Play again',true);
+    }
+  }
+}
+function stepWorld(){
+  t++;
+  for(const s of snow){s.y+=s.s;s.x+=Math.sin((t+s.y)/60)*.3;if(s.y>H){s.y=-4;s.x=Math.random()*W}}
+  if(state==='play')update();
+}
+
+/* ---------- drawing ---------- */
+function star(x,y,r,c,rot=0){
+  g.beginPath();
+  for(let i=0;i<10;i++){const a=rot+i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}
+  g.closePath();g.fillStyle=c;g.fill();
+}
+function sky(){
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#081233');gr.addColorStop(1,'#1d3378');
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.fillStyle='#fff8d6';g.beginPath();g.arc(840,80,34,0,7);g.fill();
+  g.fillStyle='#1d3378';g.beginPath();g.arc(856,70,30,0,7);g.fill();
+  g.fillStyle='#16296a';g.beginPath();g.moveTo(0,H);
+  for(let x=0;x<=W;x+=40)g.lineTo(x,420-Math.sin(x/130)*40-Math.cos(x/57)*12);g.lineTo(W,H);g.fill();
+  g.strokeStyle='#33478a';g.lineWidth=2;g.beginPath();
+  for(let x=0;x<=W;x+=8)g.lineTo(x,18+Math.sin(x/80*Math.PI)*10);g.stroke();
+  for(let i=0;i<24;i++){const x=20+i*40,y=22+Math.sin(x/80*Math.PI)*10,on=(Math.floor(t/20)+i)%2;
+    g.fillStyle=i%2?(on?'#ff5a55':'#8f2422'):(on?'#5b93ff':'#1f3c8a');g.beginPath();g.ellipse(x,y+6,5,8,0,0,7);g.fill()}
+  g.fillStyle='rgba(255,255,255,.85)';
+  for(const s of snow){g.beginPath();g.arc(s.x,s.y,s.r,0,7);g.fill()}
+}
+function ground(){
+  g.fillStyle='#eef4ff';g.fillRect(0,GROUND,W,H-GROUND);
+  g.fillStyle='#c6d4f2';g.fillRect(0,GROUND+14,W,H-GROUND);
+  g.fillStyle='#eef4ff';for(let x=0;x<W;x+=48){g.beginPath();g.arc(x+24,GROUND+14,22,0,Math.PI);g.fill()}
+}
+function gift(x,y,w,i){
+  const h=26,c=i%2?'#2f6ff0':'#e8322f',rib=i%2?'#e8322f':'#ffd23f';
+  g.fillStyle=c;g.fillRect(x,y,w,h);
+  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x,y+h-6,w,6);
+  g.fillStyle=rib;g.fillRect(x+w/2-6,y,12,h);
+  g.fillStyle='#fff';g.beginPath();g.moveTo(x-3,y+4);
+  for(let k=0;k<=w+6;k+=12)g.quadraticCurveTo(x-3+k+6,y-6,x-3+k+12,y+4);g.lineTo(x+w+3,y);g.lineTo(x-3,y);g.fill();
+  g.fillRect(x-3,y-2,w+6,6);
+}
+function snowman(m){
+  const x=m.x,y=m.y;
+  g.fillStyle='#fff';g.beginPath();g.arc(x+17,y-14,16,0,7);g.arc(x+17,y-38,11,0,7);g.fill();
+  g.fillStyle='#14245a';g.fillRect(x+7,y-56,20,6);g.fillRect(x+11,y-68,12,13);
+  g.beginPath();g.arc(x+17+m.d*3-3,y-40,1.8,0,7);g.arc(x+17+m.d*3+4,y-40,1.8,0,7);g.fill();
+  g.fillStyle='#ff8a2a';g.beginPath();g.moveTo(x+17,y-37);g.lineTo(x+17+m.d*12,y-35);g.lineTo(x+17,y-33);g.fill();
+  g.strokeStyle='#14245a';g.lineWidth=2;g.beginPath();g.moveTo(x+10,y-38);g.quadraticCurveTo(x+17,y-32,x+24,y-38);g.stroke();
+}
+let stripe=null;
+function capeFill(){
+  const [c]=CAPES[cape];
+  if(c!=='stripe')return c;
+  if(!stripe){const pc=document.createElement('canvas');pc.width=pc.height=12;const q=pc.getContext('2d');
+    q.fillStyle='#2f6ff0';q.fillRect(0,0,12,12);q.fillStyle='#e8322f';q.fillRect(0,0,12,6);stripe=g.createPattern(pc,'repeat')}
+  return stripe;
+}
+function hero(){
+  if(p.hurt&&!(power&&power.id==='shield')&&Math.floor(p.hurt/6)%2)return;
+  const x=p.x,y=p.y,f=p.face,cx=x+p.w/2,run=p.on&&p.vx?Math.sin(t/3)*5:0,body=CAPES[cape][1];
+  if(power){
+    const blink=powerT<3*FPS&&Math.floor(t/8)%2;
+    if(!blink){
+      g.fillStyle=power.id==='shield'?'rgba(140,210,255,.28)':'rgba(255,210,63,.25)';
+      g.strokeStyle=power.id==='shield'?'#9fdcff':'#ffd23f';g.lineWidth=3;
+      g.beginPath();g.arc(cx,y+22,36,0,7);g.fill();g.stroke();
+    }
+  }
+  g.fillStyle=capeFill();g.beginPath();g.moveTo(cx-f*4,y+14);
+  g.quadraticCurveTo(cx-f*26,y+26+Math.sin(t/5)*4,cx-f*22,y+44);g.lineTo(cx-f*6,y+38);g.fill();
+  g.fillStyle='#1d4fc4';g.fillRect(cx-9,y+32+run*.3,7,12-run*.3);g.fillRect(cx+2,y+32-run*.3,7,12+run*.3);
+  g.fillStyle=body;g.beginPath();g.roundRect(x+2,y+14,p.w-4,22,7);g.fill();
+  g.fillStyle='#ffd23f';g.font='bold 14px "Lilita One",sans-serif';g.textAlign='center';g.fillText('W',cx,y+31);
+  g.fillStyle='#f4c79d';g.beginPath();g.arc(cx,y+8,10,0,7);g.fill();
+  g.fillStyle=body;g.beginPath();g.arc(cx,y+5,10.5,Math.PI,0);g.fill();
+  g.fillStyle=body==='#e8322f'?'#2f6ff0':'#e8322f';g.fillRect(cx-10,y+5,20,5);
+  g.fillStyle='#fff';g.fillRect(cx+f*2-3,y+6,6,3);
+  g.beginPath();g.arc(cx-f*10,y-3,4,0,7);g.fill();
+}
+function secretStar(){
+  if(secret.got)return;
+  const tw=.18+.22*(1+Math.sin(t/14))/2,b=Math.sin(t/20)*2;
+  g.globalAlpha=tw;
+  g.fillStyle='#c58cff';g.beginPath();g.arc(secret.x,secret.y+b,18,0,7);g.fill();
+  star(secret.x,secret.y+b,12,'#f3e2ff',-t/40);
+  g.globalAlpha=1;
+}
+function drawToast(){
+  if(!toast)return;
+  const a=Math.min(1,toast.t/25),rise=(1-a)*20;
+  g.globalAlpha=a;g.font='28px "Lilita One",sans-serif';g.textAlign='center';
+  g.lineWidth=6;g.strokeStyle='#0b1638';
+  const x=Math.max(110,Math.min(W-110,toast.x)),y=Math.max(70,toast.y-30-rise);
+  g.strokeText(toast.text,x,y);g.fillStyle='#ffd23f';g.fillText(toast.text,x,y);
+  g.globalAlpha=1;
+}
+function draw(){
+  sky();
+  plats().forEach(([x,y,w],i)=>gift(x,y,w,i));
+  ground();
+  secretStar();
+  for(const s of stars)if(!s.got){const b=Math.sin(t/12+s.x)*3;
+    g.fillStyle='rgba(255,210,63,.22)';g.beginPath();g.arc(s.x,s.y+b,20,0,7);g.fill();star(s.x,s.y+b,13,'#ffd23f',t/60)}
+  men.forEach(snowman);
+  hero();drawToast();
+}
+
+/* fixed 60 steps a second, so the game runs the same speed on 60Hz and 120Hz iPhones */
+let last=0,acc=0;
+function loop(ts){
+  if(!last)last=ts;
+  acc+=Math.min(ts-last,100);last=ts;
+  while(acc>=STEP){stepWorld();acc-=STEP}
+  draw();requestAnimationFrame(loop);
+}
+document.addEventListener('visibilitychange',()=>{last=0;acc=0;clearInput()});
+
+/* posed opening scene */
+load(0);p.x=380;p.y=240;p.on=false;p.face=1;
+bestLine();
+sizeStage();
+requestAnimationFrame(loop);
+}
+</script>
+
+</html>
