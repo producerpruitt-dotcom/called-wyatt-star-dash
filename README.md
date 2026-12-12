@@ -6,6 +6,7 @@ Guide the caped hero across gift-box rooftops, grab every star, and answer its q
 
 - **Three levels.** The questions get harder as he goes.
 - **Power-ups.** Super jump and Snow shield.
+- **Stomp snowmen.** Land on one to knock him over for 25 points. Running into one costs a heart.
 - **Cape color.** Pick red, blue or both.
 - **Sound effects.** They can be turned off with the Sound button.
 - **High score.** Saved on the device.

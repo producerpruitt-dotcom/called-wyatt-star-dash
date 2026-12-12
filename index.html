@@ -106,14 +106,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     <div class="dir"><div class="z" id="zl" aria-label="Left">◀</div><div class="z" id="zr" aria-label="Right">▶</div></div>
     <div class="z jump" id="zj" aria-label="Jump">JUMP</div>
   </div>
-  <p class="hint touch">Hold ◀ ▶ to run and slide your thumb between them. Tap JUMP twice for a double jump. Every level hides one secret star. Turn your phone sideways for a bigger screen.</p>
-  <p class="hint keys">Run with <kbd>←</kbd> <kbd>→</kbd>, jump with <kbd>Space</kbd>, and press it again in the air for a double jump. Every level hides one secret star.</p>
+  <p class="hint touch">Hold ◀ ▶ to run and slide your thumb between them. Tap JUMP twice for a double jump. Land on a snowman to knock him over. Every level hides one secret star. Turn your phone sideways for a bigger screen.</p>
+  <p class="hint keys">Run with <kbd>←</kbd> <kbd>→</kbd>, jump with <kbd>Space</kbd>, and press it again in the air for a double jump. Land on a snowman to knock him over. Every level hides one secret star.</p>
 </div>
 
 <div class="over" id="over">
   <div>
     <h2 id="ovTitle">Ho ho ho, Wyatt!</h2>
-    <p id="ovText">Grab every star on the snowy rooftops and answer its question. Get 3 right in a row for a power-up, and hunt for the secret star hiding in each level. Watch out for the sneaky snowmen!</p>
+    <p id="ovText">Grab every star on the snowy rooftops and answer its question. Get 3 right in a row for a power-up, and hunt for the secret star hiding in each level. Jump on the sneaky snowmen to knock them over, but don't run into them!</p>
     <p class="best" id="ovBest"></p>
     <div class="capes" id="capes">
       <p>Pick your cape</p>
@@ -248,6 +248,7 @@ const sfx={
   wrong:()=>{tone(300,.16,'sawtooth',0,.05);tone(220,.26,'sawtooth',.15,.05)},
   hurt:()=>tone(440,.3,'sawtooth',0,.07,110),
   bump:()=>tone(200,.12,'triangle',0,.1,400),
+  stomp:()=>{tone(180,.12,'square',0,.09,90);tone(700,.12,'triangle',.08,.08,1100)},
   power:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.1,'square',i*.06,.06)),
   level:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',i*.12,.1)),
   win:()=>[784,784,880,784,1047,988].forEach((f,i)=>tone(f,.22,'triangle',i*.2,.1)),
@@ -455,7 +456,13 @@ function update(){
     if(!s.got&&Math.abs(cx-s.x)<28&&Math.abs(cy-s.y)<32){s.got=true;hudSync();sfx.star();ask();return}
   }
   for(const m of men){
+    if(m.dead){m.dead++;continue}
     m.x+=m.d*(1.1+lv*.25);if(m.x>m.b-34){m.x=m.b-34;m.d=-1}if(m.x<m.a){m.x=m.a;m.d=1}
+    /* stomp: landing on a snowman from above knocks him over and bounces the hero up */
+    if(p.vy>0&&prevBottom<=m.y-30&&p.y+p.h>=m.y-62&&p.x+p.w>m.x+2&&p.x<m.x+32){
+      m.dead=1;p.y=m.y-62-p.h;p.vy=-9;p.jumps=1;score+=25;hudSync();sfx.stomp();
+      toast={text:'Stomp! +25',x:m.x+17,y:m.y-60,t:50};continue;
+    }
     if(!p.hurt&&p.x+p.w>m.x+8&&p.x<m.x+26&&p.y+p.h>m.y-48&&p.y<m.y){
       if(power&&power.id==='shield'){
         m.d=p.x+p.w/2<m.x+17?1:-1;m.x+=m.d*26;p.vy=-6;p.hurt=30;sfx.bump();
@@ -523,6 +530,16 @@ function gift(x,y,w,i){
 }
 function snowman(m){
   const x=m.x,y=m.y;
+  if(m.dead){
+    if(m.dead>45)return;
+    const k=Math.min(1,m.dead/12),a=1-Math.max(0,(m.dead-25)/20);
+    g.globalAlpha=a;g.fillStyle='#fff';
+    g.beginPath();g.ellipse(x+17,y-6,18+k*10,10-k*4,0,0,7);g.fill();
+    for(let i=0;i<6;i++){const ang=i/6*Math.PI*2,r=10+m.dead*1.2;g.beginPath();g.arc(x+17+Math.cos(ang)*r,y-14+Math.sin(ang)*r*.6,4,0,7);g.fill()}
+    g.fillStyle='#14245a';g.fillRect(x+7+k*14,y-14-k*4,20,6);g.fillRect(x+11+k*14,y-26-k*4,12,13);
+    g.fillStyle='#ff8a2a';g.fillRect(x+4,y-6,10,4);
+    g.globalAlpha=1;return;
+  }
   g.fillStyle='#fff';g.beginPath();g.arc(x+17,y-14,16,0,7);g.arc(x+17,y-38,11,0,7);g.fill();
   g.fillStyle='#14245a';g.fillRect(x+7,y-56,20,6);g.fillRect(x+11,y-68,12,13);
   g.beginPath();g.arc(x+17+m.d*3-3,y-40,1.8,0,7);g.arc(x+17+m.d*3+4,y-40,1.8,0,7);g.fill();
