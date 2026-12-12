@@ -839,8 +839,12 @@ function update(){
   if(p.x+p.w>goal+20){
     const msg=`You found ${starsGot} of ${starsTotal} stars${secret.got?' and the secret star':''}.`;
     if(lv<THEMES.length-1){
-      state='between';lv++;sfx.level();playSong('canon');
-      show('Level complete!',`${msg} Next up: ${THEMES[lv].name}, with a bigger yeti at the end. The questions get a little harder.`,'Keep going',false);
+      const done=lv+1;
+      state='between';lv++;
+      /* every second level ends with the gift tag from Lily */
+      if(done%2===0){finale(false,`Level ${done} complete! ${msg} Next up: ${THEMES[lv].name}.`)}
+      else{sfx.level();playSong('canon');
+        show('Level complete!',`${msg} Next up: ${THEMES[lv].name}, with a bigger yeti at the end. The questions get a little harder.`,'Keep going',false)}
       p=null;load(lv);saveProg();
     }else{
       state='won';const isNew=endRun();clearProg();finale(isNew);return;
@@ -1014,9 +1018,11 @@ function fxLoop(ts){
 /* "We Wish You a Merry Christmas" (traditional) */
 const CAROL=[[392,1],[523,1],[523,.5],[587,.5],[523,.5],[494,.5],[440,1],[440,1],[440,1],[587,1],[587,.5],[659,.5],[587,.5],[523,.5],[494,1],[392,1],[392,1],[659,1],[659,.5],[698,.5],[659,.5],[587,.5],[523,1],[440,1],[392,.5],[392,.5],[440,1],[587,1],[494,1],[523,2.5]];
 function carol(start){const a=audio();if(!a)return;let at=a.currentTime+start;for(const [f,b] of CAROL){noteAt(f,b*.3,at,'triangle',.09);noteAt(f/2,b*.3,at,'sine',.05);at+=b*.32}}
-function finale(isNew){
-  clearInput();stopMusic();
-  fstats.textContent=`You made it to Santa's sleigh with ${score} points${isNew?', a new high score,':''} and found ${secretsFound} of ${THEMES.length} secret stars.`;
+let finMid=false;
+function finale(isNew,midText){
+  clearInput();stopMusic();finMid=!!midText;
+  $('again').textContent=finMid?'Keep going':'Play again';
+  fstats.textContent=midText||`You made it to Santa's sleigh with ${score} points${isNew?', a new high score,':''} and found ${secretsFound} of ${THEMES.length} secret stars.`;
   fin.classList.remove('go');fin.hidden=false;void fin.offsetWidth;fin.classList.add('go');
   fxSize();fxParts=[];fxT=0;fxLast=0;fxOn=true;
   setTimeout(()=>{if(fxOn){confetti(140);burst();burst()}},1150);
@@ -1026,7 +1032,9 @@ function finale(isNew){
 }
 addEventListener('resize',()=>{if(fxOn)fxSize()});
 $('again').addEventListener('click',()=>{
-  fxOn=false;fin.hidden=true;playSong('canon');
+  fxOn=false;fin.hidden=true;
+  if(finMid){finMid=false;go.click();return}   /* straight into the next level */
+  playSong('canon');
   show('Ready for another run?','Pick a cape and try to beat your high score!','Play again',true);
 });
 

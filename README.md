@@ -23,7 +23,7 @@ Along the way:
 - Checkpoint flags save your spot. If you run out of hearts, you start again from the last checkpoint with your stars and points. Closing the game keeps your progress, so you can tap Continue next time.
 - Pick from eight cape designs.
 
-Each level plays classical background music: Bach's Minuet in G, Mozart's Eine kleine Nachtmusik, Beethoven's Ode to Joy, Grieg's Morning Mood, Beethoven's Für Elise, Brahms's Lullaby and Pachelbel's Canon. The Music and Sounds buttons turn each one on or off. The high score is saved on the device. Finishing the game opens a special surprise.
+Each level plays classical background music: Bach's Minuet in G, Mozart's Eine kleine Nachtmusik, Beethoven's Ode to Joy, Grieg's Morning Mood, Beethoven's Für Elise, Brahms's Lullaby and Pachelbel's Canon. The Music and Sounds buttons turn each one on or off. The high score is saved on the device. Every second level, and the end of the game, opens a special surprise.
 
 **On iPhone:** Hold ▶ to run, tap JUMP (twice for a double jump), and tap THROW to throw a snowball. Turn the phone sideways for a bigger screen. Tip: in Safari, tap Share → Add to Home Screen so it opens like an app.
 
