@@ -93,12 +93,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .finale{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;text-align:center;background:radial-gradient(circle at 50% 38%,#24408f,#060d26 72%);padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .fin{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
-.tag{position:relative;z-index:1;width:min(80vw,360px);background:#fff8e7;color:#14245a;border-radius:20px;padding:34px 20px 22px;box-shadow:0 16px 44px rgba(0,0,0,.5),inset 0 0 0 4px #ffd23f}
-.tag::before{content:"";position:absolute;top:12px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#060d26;box-shadow:0 0 0 3px #ffd23f}
-.tag p{margin:0;font-family:"Lilita One",sans-serif;font-weight:400;line-height:1.05}
-.tag .to{font-size:clamp(30px,8vw,44px);color:#2f6ff0}
-.tag .mx{font-size:clamp(40px,11vw,62px);color:#e8322f;margin:8px 0}
-.tag .from{font-size:clamp(28px,7.5vw,40px);color:#1f9d55}
+.gtag{position:relative;z-index:1;width:min(88vw,400px);transform:rotate(-4deg);filter:drop-shadow(0 14px 22px rgba(0,0,0,.5))}
+.gtag svg{display:block;width:100%;height:auto;overflow:visible}
+.gtag text{font-family:"Lilita One",sans-serif}
 .gift{position:relative;z-index:2;width:min(56vw,230px);height:min(36vw,150px);margin-top:10px}
 .gift .box{position:absolute;inset:0;border-radius:8px;background:linear-gradient(90deg,transparent 43%,#ffd23f 43% 57%,transparent 57%),#e8322f;box-shadow:inset 0 -14px 0 rgba(0,0,0,.18)}
 .gift .lid{position:absolute;left:-7%;right:-7%;top:-20%;height:26%;border-radius:6px;background:linear-gradient(90deg,transparent 44%,#ffd23f 44% 56%,transparent 56%),#c62623}
@@ -109,19 +106,18 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .fstats{margin:0;font-weight:800;color:var(--soft);font-size:16px;max-width:26em}
 .finale.go .gift{animation:shake .45s ease-in-out 2}
 .finale.go .lid{animation:pop .8s 1s cubic-bezier(.3,.6,.4,1) forwards}
-.finale.go .tag{opacity:0;transform:translateY(190px) scale(.2);animation:rise 1.1s 1.35s cubic-bezier(.2,1.35,.4,1) forwards}
+.finale.go .gtag{opacity:0;transform:translateY(190px) scale(.2) rotate(-4deg);animation:rise 1.1s 1.35s cubic-bezier(.2,1.35,.4,1) forwards}
 .finale.go .later{opacity:0;animation:fade .6s 2.8s forwards}
 @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
 @keyframes pop{to{transform:translate(-40%,-320%) rotate(-40deg);opacity:0}}
-@keyframes rise{to{opacity:1;transform:none}}
+@keyframes rise{to{opacity:1;transform:rotate(-4deg)}}
 @keyframes fade{to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.finale.go .gift,.finale.go .lid,.finale.go .tag,.finale.go .later{animation:none;opacity:1;transform:none}.finale.go .lid{opacity:0}}
+@media (prefers-reduced-motion:reduce){.finale.go .gift,.finale.go .lid,.finale.go .gtag,.finale.go .later{animation:none;opacity:1}.finale.go .gtag{transform:rotate(-4deg)}.finale.go .lid{opacity:0}}
 @media (max-height:520px){
-  .fin{gap:8px}.tag{padding:26px 16px 14px;width:min(60vw,330px)}
-  .tag .to{font-size:26px}.tag .mx{font-size:40px;margin:4px 0}.tag .from{font-size:24px}
+  .fin{gap:8px}.gtag{width:min(56vw,340px)}
   .gift{width:150px;height:60px;margin-top:6px}
   .later{flex-direction:row;gap:16px}
-  .finale.go .tag{transform:translateY(120px) scale(.2)}
+  .finale.go .gtag{transform:translateY(120px) scale(.2) rotate(-4deg)}
 }
 </style>
 
@@ -161,10 +157,30 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 <div class="finale" id="finale" hidden>
   <canvas id="fx" aria-hidden="true"></canvas>
   <div class="fin">
-    <div class="tag" role="img" aria-label="To: Wyatt! Merry Christmas! From: Lily">
-      <p class="to">To: Wyatt!</p>
-      <p class="mx">Merry Christmas!</p>
-      <p class="from">From: Lily</p>
+    <div class="gtag" role="img" aria-label="Gift tag: To: Wyatt! Merry Christmas! From: Lily">
+      <svg viewBox="0 0 400 220" aria-hidden="true">
+        <defs>
+          <pattern id="paper" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff6df"/><circle cx="1.5" cy="1.5" r=".6" fill="#f1e2bd"/></pattern>
+        </defs>
+        <!-- twine looped through the hole -->
+        <path d="M44 110 C 10 80, -30 70, -46 40 M44 110 C 14 120, -24 112, -52 88" fill="none" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/>
+        <path d="M44 110 C 10 80, -30 70, -46 40 M44 110 C 14 120, -24 112, -52 88" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 9"/>
+        <!-- tag body with a pointed, clipped end -->
+        <path d="M70 8 H382 a12 12 0 0 1 12 12 V200 a12 12 0 0 1 -12 12 H70 L8 110 Z" fill="#c9a24a"/>
+        <path d="M72 14 H378 a10 10 0 0 1 10 10 V196 a10 10 0 0 1 -10 10 H72 L16 110 Z" fill="url(#paper)"/>
+        <path d="M78 24 H370 a6 6 0 0 1 6 6 V190 a6 6 0 0 1 -6 6 H78 L30 110 Z" fill="none" stroke="#e8322f" stroke-width="2.5" stroke-dasharray="8 6"/>
+        <!-- reinforced hole -->
+        <circle cx="44" cy="110" r="13" fill="#ffd23f"/><circle cx="44" cy="110" r="7" fill="#24408f"/>
+        <!-- holly -->
+        <g transform="translate(352 40)">
+          <path d="M0 0 C-14 -6,-26 -2,-32 8 C-24 8,-20 14,-14 12 C-12 18,-6 18,0 12 C2 6,2 3,0 0Z" fill="#1f9d55"/>
+          <path d="M0 0 C6 -14,4 -26,-6 -32 C-6 -24,-12 -20,-10 -14 C-16 -12,-16 -6,-10 0 C-5 2,-2 2,0 0Z" fill="#178246"/>
+          <circle cx="2" cy="4" r="6" fill="#e8322f"/><circle cx="-8" cy="8" r="5.5" fill="#c62623"/><circle cx="8" cy="-4" r="5" fill="#e8322f"/>
+        </g>
+        <text x="215" y="72" text-anchor="middle" font-size="36" fill="#2f6ff0">To: Wyatt!</text>
+        <text x="215" y="130" text-anchor="middle" font-size="40" fill="#e8322f" textLength="290" lengthAdjust="spacingAndGlyphs">Merry Christmas!</text>
+        <text x="215" y="182" text-anchor="middle" font-size="34" fill="#1f9d55">From: Lily</text>
+      </svg>
     </div>
     <div class="gift" aria-hidden="true"><div class="box"></div><div class="lid"></div></div>
     <div class="later">
@@ -191,11 +207,11 @@ const W=960,H=540,GROUND=490,STEP=1000/60,FPS=60;
 
 /* ---------- three different worlds ---------- */
 const THEMES=[
- {name:'Level 1: Snowy Village',len:4400,kinds:['tree','men','stairs','tree','high','tree','men','stairs','tree','men','tree'],tree:[60,90],menPer:2,starN:7,menSpeed:1.1,boss:{name:'Little Yeti',hp:2,w:92,h:112,speed:1.1,throwEvery:200,hop:0},
+ {name:'Level 1: Snowy Village',len:4400,kinds:['tree','men','stairs','tree','high','tree','men','stairs','tree','men','tree'],tree:[60,90],menPer:2,starN:7,menSpeed:1.1,boss:{name:'Little Yeti',hp:4,w:92,h:112,speed:1.6,throwEvery:130,hop:280,balls:1,charge:0},
   sky:['#081233','#1d3378'],ground:['#eef4ff','#c6d4f2'],plat:'gift',bg:'village',goal:'Grandma\'s house'},
- {name:'Level 2: Candy Cane Forest',len:5200,kinds:['tree','men','mover','tree','stairs','men','tree','high','tree','men','mover','tree'],tree:[70,105],menPer:2,starN:9,menSpeed:1.4,boss:{name:'Big Yeti',hp:3,w:122,h:136,speed:1.5,throwEvery:150,hop:330},
+ {name:'Level 2: Candy Cane Forest',len:5200,kinds:['tree','men','mover','tree','stairs','men','tree','high','tree','men','mover','tree'],tree:[70,105],menPer:2,starN:9,menSpeed:1.4,boss:{name:'Big Yeti',hp:6,w:122,h:136,speed:2.1,throwEvery:100,hop:210,balls:2,charge:420},
   sky:['#1a0a2e','#6b2a66'],ground:['#fff2f7','#f0c3d8'],plat:'candy',bg:'forest',goal:'the gingerbread house'},
- {name:'Level 3: North Pole Lights',len:6000,kinds:['tree','men','mover','tree','high','men','tree','stairs','mover','tree','men','high','tree','men'],tree:[85,120],menPer:3,starN:11,menSpeed:1.7,boss:{name:'The Biggest Yeti in the Whole Entire World',hp:5,w:160,h:164,speed:2,throwEvery:105,hop:240},
+ {name:'Level 3: North Pole Lights',len:6000,kinds:['tree','men','mover','tree','high','men','tree','stairs','mover','tree','men','high','tree','men'],tree:[85,120],menPer:3,starN:11,menSpeed:1.7,boss:{name:'The Biggest Yeti in the Whole Entire World',hp:10,w:160,h:164,speed:2.5,throwEvery:75,hop:160,balls:3,charge:280},
   sky:['#020c18','#0c3a46'],ground:['#e2f7ff','#a9dcef'],plat:'ice',bg:'aurora',goal:'Santa\'s workshop'}
 ];
 
@@ -559,6 +575,7 @@ function build(i){
   const tall=pl.filter(q=>!q.ax).sort((a,b)=>a.y-b.y||b.x-a.x)[0];
   const sec=tall?[tall.x+tall.w/2,Math.max(70,tall.y-190)]:[T.len/2,120];
   const cps=[.34,.64].map(f=>{let cx=Math.round(T.len*f);for(let n=0;n<12;n++){if(!tr.some(q=>Math.abs(q.x-cx)<70)&&!mn.some(m=>m.y===GROUND&&cx>m.a-40&&cx<m.b+40))break;cx+=70}return cx});
+  cps.push(T.len-260-1000);
   return {plats:pl,stars:keep,men:mn,trees:tr,secret:sec,goal:T.len-260,cps};
 }
 const BUILT=THEMES.map((_,i)=>build(i));
@@ -573,7 +590,7 @@ function load(i){
   goal=L.goal;starsTotal=stars.length;starsGot=0;
   cps=L.cps.map(x=>({x,got:false}));cpX=40;snowballs=[];
   const B=THEMES[i].boss;
-  boss={...B,max:B.hp,x:goal-420,y:GROUND,vy:0,ax:goal-760,bx:goal-80,face:-1,stun:0,throwT:B.throwEvery,hopT:B.hop||9999,dead:0,fight:false};
+  boss={...B,max:B.hp,x:goal-420,y:GROUND,vy:0,ax:goal-760,bx:goal-80,face:-1,stun:0,throwT:B.throwEvery,hopT:B.hop||9999,chargeT:B.charge||0,wind:0,dash:0,waves:[],dead:0,fight:false};
   spawn(40);cam=0;hudSync();
 }
 function spawn(x0){
@@ -794,21 +811,41 @@ function updateBoss(prevBottom){
   if(p.x+p.w>b.bx){p.x=b.bx-p.w}
   const cx=p.x+p.w/2,bc=b.x+b.w/2;
   b.face=cx<bc?-1:1;
+  const rage=1+(b.max-b.hp)/b.max*.8;   /* he gets faster and meaner as he gets hurt */
   if(b.stun>0)b.stun--;
-  else{
-    b.x+=b.face*b.speed*(1+(b.max-b.hp)*.15);
+  else if(b.wind>0){ /* winding up a charge: stamps and glares, then dashes */
+    b.wind--;if(b.wind===0){b.dash=46;b.dashDir=b.face;tone(120,.4,'sawtooth',0,.08,60)}
+  }else if(b.dash>0){
+    b.dash--;b.x+=b.dashDir*8.5;
+    if(b.x<=b.ax||b.x>=b.bx-b.w){b.dash=0;shake=12}
     b.x=Math.max(b.ax,Math.min(b.bx-b.w,b.x));
-    if(--b.throwT<=0){b.throwT=b.throwEvery;
-      const sx=bc+b.face*b.w*.45,sy=b.y-b.h*.75,T=58;
-      snowballs.push({x:sx,y:sy,vx:(cx-sx)/T,vy:((p.y+p.h/2)-sy)/T-.125*T});tone(220,.15,'triangle',0,.08,140)}
-    if(b.hop&&--b.hopT<=0&&b.y>=GROUND){b.hopT=b.hop;b.vy=-9}
+  }else{
+    b.face=cx<bc?-1:1;
+    b.x+=b.face*b.speed*rage;
+    b.x=Math.max(b.ax,Math.min(b.bx-b.w,b.x));
+    if(--b.throwT<=0){b.throwT=Math.round(b.throwEvery/rage);
+      for(let k=0;k<b.balls;k++){
+        const sx=bc+b.face*b.w*.45,sy=b.y-b.h*.75,T=48+k*16,tx=cx+(k-(b.balls-1)/2)*70;
+        snowballs.push({x:sx,y:sy,vx:(tx-sx)/T,vy:((p.y+p.h/2)-sy)/T-.125*T});
+      }
+      tone(220,.15,'triangle',0,.08,140)}
+    if(b.hop&&--b.hopT<=0&&b.y>=GROUND){b.hopT=Math.round(b.hop/rage);b.vy=-10}
+    if(b.charge&&--b.chargeT<=0&&b.y>=GROUND){b.chargeT=Math.round(b.charge/rage);b.wind=45;b.face=cx<bc?-1:1;toast={text:'!!',x:bc,y:b.y-b.h-20,t:45}}
   }
-  if(b.vy||b.y<GROUND){b.y+=b.vy;b.vy+=.5;if(b.y>=GROUND){b.y=GROUND;b.vy=0;shake=14;tone(70,.3,'sine',0,.15,40)}}
+  if(!b.dash&&!b.wind)b.face=cx<bc?-1:1;
+  /* landing sends a shockwave along the ground: be in the air when it reaches you */
+  if(b.vy||b.y<GROUND){b.y+=b.vy;b.vy+=.5;if(b.y>=GROUND){b.y=GROUND;b.vy=0;shake=14;tone(70,.3,'sine',0,.15,40);
+    b.waves.push({x:bc,r:b.w/2,d:-1},{x:bc,r:b.w/2,d:1})}}
+  for(const wv of b.waves){wv.r+=7;
+    const wx=wv.x+wv.d*wv.r;
+    if(!wv.hit&&p.on&&Math.abs(cx-wx)<18&&!p.hurt){wv.hit=1;
+      if(power&&power.id==='shield'){sfx.bump()}else if(hurtHero(wx,50))return true}}
+  b.waves=b.waves.filter(wv=>wv.r<420);
   const top=b.y-b.h;
   /* stomp from above */
   if(p.vy>0&&prevBottom<=top+18&&p.y+p.h>=top&&p.x+p.w>b.x+12&&p.x<b.x+b.w-12){
     p.y=top-p.h;p.vy=-13;p.jumps=1;
-    if(!b.stun){b.hp--;b.stun=80;sfx.stomp();shake=10;
+    if(!b.stun){b.hp--;b.stun=45;b.wind=0;b.dash=0;sfx.stomp();shake=10;
       if(b.hp<=0){b.dead=1;snowballs=[];const pts=100*(lv+1);score+=pts;hudSync();sfx.win();
         toast={text:`You beat the ${b.name.startsWith('The')?b.name.slice(4):b.name}! +${pts}`,x:bc,y:top-40,t:180}}
       else{score+=25;hudSync();toast={text:`Ouch! ${b.hp} more`,x:bc,y:top-30,t:60}}
@@ -856,6 +893,9 @@ function drawYeti(b){
 }
 function drawArena(){
   const b=boss;if(!b)return;
+  for(const wv of b.waves){const a=Math.max(0,1-wv.r/420);g.fillStyle=`rgba(200,235,255,${a})`;
+    for(const d of [wv.d]){const wx=wv.x+d*wv.r;g.beginPath();g.moveTo(wx-14,GROUND);g.quadraticCurveTo(wx,GROUND-34*a-8,wx+14,GROUND);g.fill()}}
+  if(b.wind>0&&!b.dead){g.fillStyle=`rgba(255,60,60,${.25+.2*Math.sin(t/3)})`;g.beginPath();g.ellipse(b.x+b.w/2,b.y-b.h*.5,b.w*.6,b.h*.55,0,0,7);g.fill()}
   for(const sb of snowballs){g.fillStyle='#fff';g.beginPath();g.arc(sb.x,sb.y,10,0,7);g.fill();g.fillStyle='#c6d4f2';g.beginPath();g.arc(sb.x+3,sb.y+3,5,0,7);g.fill()}
   if(!b.dead&&b.fight){
     /* icy gate */

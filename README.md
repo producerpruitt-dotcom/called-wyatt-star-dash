@@ -15,7 +15,7 @@ Along the way:
 - Grab stars and answer their questions. There are over 100 questions on math, science, animals, geography, history, words, art and music, and they get harder each level.
 - Get three right in a row for a power-up: Super jump or Snow shield.
 - Find the secret star hidden in each level.
-- Beat the yeti at the end of every level by stomping his head while dodging his snowballs. Level 3 ends with The Biggest Yeti in the Whole Entire World.
+- Beat the yeti at the end of every level by stomping his head (4, 6, then 10 times). Dodge his snowballs, jump over the shockwave when he lands, and get out of the way when he charges. Level 3 ends with The Biggest Yeti in the Whole Entire World.
 - Checkpoint flags save your spot. If you run out of hearts, you start again from the last checkpoint with your stars and points. Closing the game keeps your progress, so you can tap Continue next time.
 - Pick from eight cape designs.
 
