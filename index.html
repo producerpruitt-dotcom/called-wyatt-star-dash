@@ -799,7 +799,11 @@ function update(){
 /* ---------- yeti boss: stomp his head to beat him; he throws snowballs and blocks the way to the finish ---------- */
 function updateBoss(prevBottom){
   const b=boss;if(!b)return false;
-  for(const sb of snowballs){sb.x+=sb.vx;sb.y+=sb.vy;sb.vy+=.25;if(sb.y>GROUND-8)sb.dead=1;
+  for(const sb of snowballs){
+    if(sb.wait>0){sb.wait--;sb.x=b.x+b.w/2+Math.sign(sb.vx)*b.w*.5;continue}
+    sb.x+=sb.vx;sb.vy=Math.max(0,sb.vy)+.03;sb.y+=sb.vy;sb.life++;
+    if(sb.y>GROUND-10){sb.y=GROUND-10;sb.vy=0}   /* lands and keeps rolling */
+    if(sb.life>150||sb.x<b.ax-120||sb.x>b.bx+40)sb.dead=1;
     if(!sb.dead&&Math.abs(sb.x-(p.x+p.w/2))<20&&Math.abs(sb.y-(p.y+p.h/2))<28){sb.dead=1;
       if(power&&power.id==='shield'){sfx.bump();toast={text:'Blocked!',x:sb.x,y:sb.y-30,t:35}}
       else if(!p.hurt&&hurtHero(sb.x,30))return true}}
@@ -824,9 +828,10 @@ function updateBoss(prevBottom){
     b.x+=b.face*b.speed*rage;
     b.x=Math.max(b.ax,Math.min(b.bx-b.w,b.x));
     if(--b.throwT<=0){b.throwT=Math.round(b.throwEvery/rage);
+      /* thrown straight ahead and low, never up: one after another, so Wyatt jumps over them */
       for(let k=0;k<b.balls;k++){
-        const sx=bc+b.face*b.w*.45,sy=b.y-b.h*.75,T=48+k*16,tx=cx+(k-(b.balls-1)/2)*70;
-        snowballs.push({x:sx,y:sy,vx:(tx-sx)/T,vy:((p.y+p.h/2)-sy)/T-.125*T});
+        const sx=bc+b.face*b.w*.5,sy=Math.max(b.y-b.h*.32,GROUND-60);
+        snowballs.push({x:sx,y:sy,vx:b.face*(5.5+lv*.6),vy:0,wait:k*22,life:0});
       }
       tone(220,.15,'triangle',0,.08,140)}
     if(b.hop&&--b.hopT<=0&&b.y>=GROUND){b.hopT=Math.round(b.hop/rage);b.vy=-10}
@@ -896,7 +901,7 @@ function drawArena(){
   for(const wv of b.waves){const a=Math.max(0,1-wv.r/420);g.fillStyle=`rgba(200,235,255,${a})`;
     for(const d of [wv.d]){const wx=wv.x+d*wv.r;g.beginPath();g.moveTo(wx-14,GROUND);g.quadraticCurveTo(wx,GROUND-34*a-8,wx+14,GROUND);g.fill()}}
   if(b.wind>0&&!b.dead){g.fillStyle=`rgba(255,60,60,${.25+.2*Math.sin(t/3)})`;g.beginPath();g.ellipse(b.x+b.w/2,b.y-b.h*.5,b.w*.6,b.h*.55,0,0,7);g.fill()}
-  for(const sb of snowballs){g.fillStyle='#fff';g.beginPath();g.arc(sb.x,sb.y,10,0,7);g.fill();g.fillStyle='#c6d4f2';g.beginPath();g.arc(sb.x+3,sb.y+3,5,0,7);g.fill()}
+  for(const sb of snowballs){if(sb.wait>0)continue;g.fillStyle='#fff';g.beginPath();g.arc(sb.x,sb.y,10,0,7);g.fill();g.fillStyle='#c6d4f2';g.beginPath();g.arc(sb.x+3,sb.y+3,5,0,7);g.fill()}
   if(!b.dead&&b.fight){
     /* icy gate */
     for(let k=0;k<5;k++){g.fillStyle=k%2?'#bfefff':'#9fe3ff';g.fillRect(b.bx+k*9,GROUND-240,8,240)}
