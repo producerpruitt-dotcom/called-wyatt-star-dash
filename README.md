@@ -15,9 +15,11 @@ Along the way:
 - Grab stars and answer their questions. There are over 100 questions on math, science, animals, geography, history, words, art and music, and they get harder each level.
 - Get three right in a row for a power-up: Super jump or Snow shield.
 - Find the secret star hidden in each level.
+- Beat the yeti at the end of every level by stomping his head while dodging his snowballs. Level 3 ends with The Biggest Yeti in the Whole Entire World.
+- Checkpoint flags save your spot. If you run out of hearts, you start again from the last checkpoint with your stars and points. Closing the game keeps your progress, so you can tap Continue next time.
 - Pick from eight cape designs.
 
-Each level plays classical background music: Bach's Minuet in G, Mozart's Eine kleine Nachtmusik, Beethoven's Ode to Joy and Pachelbel's Canon. The music button switches between music, sounds only and muted. The high score is saved on the device. Finishing the game opens a special surprise.
+Each level plays classical background music: Bach's Minuet in G, Mozart's Eine kleine Nachtmusik, Beethoven's Ode to Joy and Pachelbel's Canon. The Music and Sounds buttons turn each one on or off. The high score is saved on the device. Finishing the game opens a special surprise.
 
 **On iPhone:** Hold ▶ to run, and tap JUMP (twice for a double jump). Turn the phone sideways for a bigger screen. Tip: in Safari, tap Share → Add to Home Screen so it opens like an app.
 

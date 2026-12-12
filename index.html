@@ -35,6 +35,8 @@ h1 .r{color:var(--red)}h1 .b{color:#5b93ff}
 .hud .sc{color:var(--gold)}.hud .hp{color:#ff5a55;letter-spacing:2px}
 .snd{font:800 13px Nunito,sans-serif;padding:6px 10px;min-height:34px;border-radius:10px;background:#22357a;box-shadow:none;color:var(--soft)}
 .snd:active{transform:none;box-shadow:none}
+.snd[aria-pressed=false]{text-decoration:line-through;opacity:.55}
+.ghost{background:#22357a;box-shadow:0 4px 0 #14245a;margin-left:10px}
 .stage{flex:1;min-height:0;display:grid;place-items:center}
 canvas{display:block;border-radius:12px;box-shadow:0 0 0 3px #22357a;touch-action:none}
 .pad{display:none;justify-content:space-between;align-items:center;gap:12px;touch-action:none}
@@ -133,27 +135,27 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     <span><span id="hLeft">0/7</span> stars</span>
     <span class="lvl" id="hLvl">Level 1: Snowy Village</span>
     <span class="hp" id="hHp">♥♥♥</span>
-    <button class="snd" id="snd" aria-pressed="true">Music on</button>
+    <button class="snd" id="musb" aria-pressed="true">Music</button><button class="snd" id="sfxb" aria-pressed="true">Sounds</button>
   </div>
   <div class="stage" id="stage"><canvas id="c" aria-label="Game screen"></canvas></div>
   <div class="pad" aria-label="Touch controls">
     <div class="dir"><div class="z" id="zl" aria-label="Left">◀</div><div class="z" id="zr" aria-label="Right">▶</div></div>
     <div class="z jump" id="zj" aria-label="Jump">JUMP</div>
   </div>
-  <p class="hint touch">Hold ▶ to run to the big present at the end. Tap JUMP twice for a double jump over tall trees. Land on snowmen to knock them over. Turn your phone sideways for a bigger screen. The music button switches between music, sounds only and muted.</p>
+  <p class="hint touch">Hold ▶ to run. Checkpoint flags save your spot. Stomp the yeti's head to beat him. Tap JUMP twice for a double jump over tall trees. Land on snowmen to knock them over. Turn your phone sideways for a bigger screen. Tap Music or Sounds to turn them off.</p>
   <p class="hint keys">Run with <kbd>←</kbd> <kbd>→</kbd>, jump with <kbd>Space</kbd> and press it again in the air for a double jump. Reach the big present at the end of each level.</p>
 </div>
 
 <div class="over" id="over">
   <div>
     <h2 id="ovTitle">Ho ho ho, Wyatt!</h2>
-    <p id="ovText">Run through three holiday worlds to the big present at the end. Jump over Christmas trees, stomp the snowmen, and grab stars to answer their questions. Get 3 right in a row for a power-up, and look for the secret star in each level!</p>
+    <p id="ovText">Run through three holiday worlds. Jump over Christmas trees, stomp the snowmen, beat the yeti at the end of each level, and grab stars to answer their questions. Get 3 right in a row for a power-up, and look for the secret star in each level!</p>
     <p class="best" id="ovBest"></p>
     <div class="capes" id="capes">
       <p>Pick your cape</p>
       <div class="capeRow" id="capeRow"></div>
     </div>
-    <button id="go">Play</button>
+    <button id="go">Play</button><button id="fresh" class="ghost" hidden>Start over</button>
   </div>
 </div>
 <div class="finale" id="finale" hidden>
@@ -189,11 +191,11 @@ const W=960,H=540,GROUND=490,STEP=1000/60,FPS=60;
 
 /* ---------- three different worlds ---------- */
 const THEMES=[
- {name:'Level 1: Snowy Village',len:4400,kinds:['tree','men','stairs','tree','high','tree','men','stairs','tree','men','tree'],tree:[60,90],menPer:2,starN:7,menSpeed:1.1,
+ {name:'Level 1: Snowy Village',len:4400,kinds:['tree','men','stairs','tree','high','tree','men','stairs','tree','men','tree'],tree:[60,90],menPer:2,starN:7,menSpeed:1.1,boss:{name:'Little Yeti',hp:2,w:92,h:112,speed:1.1,throwEvery:200,hop:0},
   sky:['#081233','#1d3378'],ground:['#eef4ff','#c6d4f2'],plat:'gift',bg:'village',goal:'Grandma\'s house'},
- {name:'Level 2: Candy Cane Forest',len:5200,kinds:['tree','men','mover','tree','stairs','men','tree','high','tree','men','mover','tree'],tree:[70,105],menPer:2,starN:9,menSpeed:1.4,
+ {name:'Level 2: Candy Cane Forest',len:5200,kinds:['tree','men','mover','tree','stairs','men','tree','high','tree','men','mover','tree'],tree:[70,105],menPer:2,starN:9,menSpeed:1.4,boss:{name:'Big Yeti',hp:3,w:122,h:136,speed:1.5,throwEvery:150,hop:330},
   sky:['#1a0a2e','#6b2a66'],ground:['#fff2f7','#f0c3d8'],plat:'candy',bg:'forest',goal:'the gingerbread house'},
- {name:'Level 3: North Pole Lights',len:6000,kinds:['tree','men','mover','tree','high','men','tree','stairs','mover','tree','men','high','tree','men'],tree:[85,120],menPer:3,starN:11,menSpeed:1.7,
+ {name:'Level 3: North Pole Lights',len:6000,kinds:['tree','men','mover','tree','high','men','tree','stairs','mover','tree','men','high','tree','men'],tree:[85,120],menPer:3,starN:11,menSpeed:1.7,boss:{name:'The Biggest Yeti in the Whole Entire World',hp:5,w:160,h:164,speed:2,throwEvery:105,hop:240},
   sky:['#020c18','#0c3a46'],ground:['#e2f7ff','#a9dcef'],plat:'ice',bg:'aurora',goal:'Santa\'s workshop'}
 ];
 
@@ -325,7 +327,7 @@ const CAPES={
 };
 function capeCss(c){return c.stripe?`repeating-linear-gradient(135deg,${c.stripe[0]} 0 7px,${c.stripe[1]} 7px 14px)`:c.fill}
 
-let lv=0,p,stars,men,secret,plats,trees,goal,cam=0,score=0,lives=3,state='menu',t=0,jumpBuf=0,streak=0,rewards=0,power=null,powerT=0,secretsFound=0,starsTotal=0,starsGot=0,toast=null,cape='blue';
+let lv=0,boss=null,snowballs=[],cps=[],cpX=40,shake=0,p,stars,men,secret,plats,trees,goal,cam=0,score=0,lives=3,state='menu',t=0,jumpBuf=0,streak=0,rewards=0,power=null,powerT=0,secretsFound=0,starsTotal=0,starsGot=0,toast=null,cape='blue';
 const pools={1:[],2:[],3:[]};
 const keys={},touchDir={L:false,R:false};
 const snow=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.4,s:.4+Math.random()*1.1}));
@@ -338,12 +340,12 @@ function load_(k,d){try{const v=localStorage.getItem('wsd-'+k);return v==null?d:
 function save_(k,v){try{localStorage.setItem('wsd-'+k,v)}catch(e){}}
 let best=+load_('best',0)||0;
 cape=CAPES[load_('cape','blue')]?load_('cape','blue'):'blue';
-let sndMode=+load_('snd','2');if(![0,1,2].includes(sndMode))sndMode=2;
+let musicOn=load_('music','1')==='1',sfxOn=load_('sfx','1')==='1';
 
 /* ---------- sound: tiny synth, no files needed ---------- */
 let ac=null;
 function audio(){
-  if(sndMode===0)return null;
+  if(!musicOn&&!sfxOn)return null;
   try{
     if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}
     if(ac.state==='suspended')ac.resume();
@@ -351,6 +353,7 @@ function audio(){
   return ac;
 }
 function tone(f,d,type='square',at=0,vol=.08,slide=0){
+  if(!sfxOn)return;
   const a=audio();if(!a)return;
   try{
     const o=a.createOscillator(),gn=a.createGain(),s=a.currentTime+at;
@@ -375,10 +378,11 @@ const sfx={
   win:()=>[784,784,880,784,1047,988].forEach((f,i)=>tone(f,.22,'triangle',i*.2,.1)),
   over:()=>[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',i*.22,.09))
 };
-const sndBtn=$('snd');
-/* one button cycles: music and sounds, then sounds only, then muted */
-function sndPaint(){sndBtn.textContent=['Muted','Music off','Music on'][sndMode];sndBtn.setAttribute('aria-pressed',sndMode>0)}
-sndBtn.addEventListener('click',()=>{sndMode=(sndMode+2)%3;save_('snd',sndMode);sndPaint();if(sndMode>0)sfx.star();if(sndMode===2)resumeSong();});
+/* two buttons: Music and Sounds, each switches on and off */
+const musB=$('musb'),sfxB=$('sfxb');
+function sndPaint(){musB.setAttribute('aria-pressed',musicOn);sfxB.setAttribute('aria-pressed',sfxOn);musB.textContent=musicOn?'Music':'Music off';sfxB.textContent=sfxOn?'Sounds':'Sounds off'}
+musB.addEventListener('click',()=>{musicOn=!musicOn;save_('music',musicOn?'1':'0');sndPaint();if(musicOn){audio();resumeSong()}});
+sfxB.addEventListener('click',()=>{sfxOn=!sfxOn;save_('sfx',sfxOn?'1':'0');sndPaint();if(sfxOn){audio();sfx.star()}});
 sndPaint();
 
 /* ---------- classical background music, played by the same little synth ----------
@@ -408,7 +412,7 @@ const SONGS={
 const LEVEL_SONG=['minuet','nacht','ode'];
 let song=null,songId='',mi=0,bi=0,nextMel=0,nextBass=0;
 function noteAt(f,d,at,type,vol){
-  if(!ac||sndMode!==2)return;
+  if(!ac||!musicOn)return;
   try{const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,at);
     gn.gain.setValueAtTime(.0001,at);gn.gain.linearRampToValueAtTime(vol,at+.02);gn.gain.exponentialRampToValueAtTime(.0001,at+d);
     o.connect(gn);gn.connect(ac.destination);o.start(at);o.stop(at+d+.05)}catch(e){}
@@ -422,7 +426,7 @@ function playSong(id){
 function resumeSong(){if(song&&ac){mi=bi=0;nextMel=nextBass=ac.currentTime+.15}}
 function stopMusic(){song=null;songId=''}
 function musicTick(){
-  if(!song||sndMode!==2||!ac||ac.state!=='running')return;
+  if(!song||!musicOn||!ac||ac.state!=='running')return;
   const now=ac.currentTime,beat=60/song.bpm;
   if(nextMel<now-.1){nextMel=nextBass=now+.05}
   while(nextMel<now+.3){
@@ -519,7 +523,7 @@ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.imul(see
 function build(i){
   const T=THEMES[i],r=rng(4242+i*977),pl=[],st=[],mn=[],tr=[];
   let x=420,n_=0;
-  while(x<T.len-620){
+  while(x<T.len-1150){
     const k=T.kinds[n_++%T.kinds.length];
     if(k==='tree'){
       const n=1+(i>0?1:0)+(r()<.5?1:0);
@@ -554,7 +558,8 @@ function build(i){
   /* secret star: high above the tallest still platform */
   const tall=pl.filter(q=>!q.ax).sort((a,b)=>a.y-b.y||b.x-a.x)[0];
   const sec=tall?[tall.x+tall.w/2,Math.max(70,tall.y-190)]:[T.len/2,120];
-  return {plats:pl,stars:keep,men:mn,trees:tr,secret:sec,goal:T.len-260};
+  const cps=[.34,.64].map(f=>{let cx=Math.round(T.len*f);for(let n=0;n<12;n++){if(!tr.some(q=>Math.abs(q.x-cx)<70)&&!mn.some(m=>m.y===GROUND&&cx>m.a-40&&cx<m.b+40))break;cx+=70}return cx});
+  return {plats:pl,stars:keep,men:mn,trees:tr,secret:sec,goal:T.len-260,cps};
 }
 const BUILT=THEMES.map((_,i)=>build(i));
 
@@ -566,10 +571,13 @@ function load(i){
   trees=L.trees.map(q=>({...q}));
   secret={x:L.secret[0],y:L.secret[1],got:false};
   goal=L.goal;starsTotal=stars.length;starsGot=0;
-  spawn();cam=0;hudSync();
+  cps=L.cps.map(x=>({x,got:false}));cpX=40;snowballs=[];
+  const B=THEMES[i].boss;
+  boss={...B,max:B.hp,x:goal-420,y:GROUND,vy:0,ax:goal-760,bx:goal-80,face:-1,stun:0,throwT:B.throwEvery,hopT:B.hop||9999,dead:0,fight:false};
+  spawn(40);cam=0;hudSync();
 }
-function spawn(){
-  const x=p&&p.x>200?Math.max(40,p.x-260):40;
+function spawn(x0){
+  const x=x0??40;
   p={x,y:GROUND-44,vx:0,vy:0,w:30,h:44,on:true,coy:0,jumps:0,face:1,hurt:0,ride:null};
   /* step back to clear ground if a tree or snowman is right there */
   for(let n=0;n<20;n++){
@@ -579,6 +587,22 @@ function spawn(){
   }
 }
 function resetRun(){lv=0;score=0;lives=3;streak=0;rewards=0;power=null;powerT=0;secretsFound=0;p=null}
+/* progress is saved on this phone, so closing the game doesn't lose your level */
+function saveProg(){save_('prog',JSON.stringify({lv,cp:cps.filter(c=>c.got).length,score,secretsFound}))}
+function clearProg(){save_('prog','')}
+function readProg(){try{const o=JSON.parse(load_('prog','')||'null');return o&&o.lv>=0&&o.lv<3?o:null}catch(e){return null}}
+function outOfLives(){
+  state='retry';sfx.over();playSong('canon');
+  const who=boss&&boss.fight&&!boss.dead?boss.name:'snowmen';
+  show('Oh no!',`The ${who} got you this time! You keep all your stars and points, and you start again from ${cpX>60?'the last checkpoint':'the start of this level'} with 3 new hearts.`,'Keep going',false);
+}
+function hurtHero(fromX,push=40){
+  lives--;sfx.hurt();hudSync();
+  if(lives<=0){outOfLives();return true}
+  /* knocked back a little, flashing and safe for 1.5 seconds */
+  const away=p.x+p.w/2<fromX?-1:1;p.vx=0;p.vy=-7;p.x=Math.max(0,p.x+away*push);p.hurt=90;p.on=false;
+  return false;
+}
 
 /* forgiving jumps: a short grace period after leaving a ledge, and a press just before landing still counts */
 function jump(){
@@ -640,8 +664,19 @@ cv.addEventListener('touchstart',e=>{e.preventDefault();audio();jump()},{passive
 /* ---------- screens ---------- */
 go.addEventListener('click',()=>{
   audio();
-  if(state==='won'||state==='over')resetRun();
-  if(state==='menu'||state==='won'||state==='over'){p=null;load(lv)}
+  if(state==='retry'){
+    lives=3;spawn(cpX);p.hurt=120;snowballs=[];
+    if(boss&&!boss.dead){boss.x=Math.min(boss.bx-boss.w,Math.max(boss.ax+300,boss.x));boss.stun=0;boss.throwT=boss.throwEvery}
+    hudSync();
+  }
+  if(state==='menu'&&saved){
+    lv=saved.lv;score=saved.score||0;secretsFound=saved.secretsFound||0;p=null;load(lv);
+    for(let k=0;k<(saved.cp||0)&&k<cps.length;k++){cps[k].got=true;cpX=cps[k].x}
+    spawn(cpX);cam=Math.max(0,p.x-W*.38);hudSync();saved=null;fresh.hidden=true;
+  }else{
+    if(state==='won'||state==='over')resetRun();
+    if(state==='menu'||state==='won'||state==='over'){p=null;load(lv);saveProg()}
+  }
   clearInput();state='play';ov.hidden=true;document.activeElement?.blur?.();
   songId='';playSong(LEVEL_SONG[lv]);
 });
@@ -651,7 +686,7 @@ function bestLine(){
 }
 function endRun(){const isNew=score>best;if(isNew){best=score;save_('best',best)}return isNew}
 function show(title,text,btn,pickCape){
-  ovT.textContent=title;ovX.textContent=text;go.textContent=btn;capesBox.hidden=!pickCape;bestLine();ov.hidden=false;clearInput();
+  fresh.hidden=true;ovT.textContent=title;ovX.textContent=text;go.textContent=btn;capesBox.hidden=!pickCape;bestLine();ov.hidden=false;clearInput();
 }
 
 /* ---------- HUD lives in the page so it stays readable on a small phone ---------- */
@@ -725,29 +760,126 @@ function update(){
         m.d=p.x+p.w/2<m.x+17?1:-1;m.x+=m.d*26;p.vy=-6;p.hurt=30;sfx.bump();
         toast={text:'Bonk!',x:m.x+17,y:m.y-70,t:40};continue;
       }
-      lives--;sfx.hurt();hudSync();
-      if(lives<=0){
-        state='over';const isNew=endRun();sfx.over();playSong('canon');
-        show(isNew?'New high score!':'Oh no, a snowball fight!',`The snowmen won this round. You scored ${score} points. Want to try again?`,'Play again',true);
-        return;
-      }
-      /* knocked back a little, flashing and safe for 1.5 seconds */
-      const away=p.x+p.w/2<m.x+17?-1:1;p.vx=0;p.vy=-7;p.x=Math.max(0,p.x+away*40);p.hurt=90;p.on=false;
+      if(hurtHero(m.x+17))return;
     }
   }
+  /* checkpoints: once passed, that's where you come back if you run out of hearts */
+  for(const c of cps)if(!c.got&&p.x>c.x){c.got=true;cpX=c.x;saveProg();sfx.power();toast={text:'Checkpoint!',x:c.x,y:GROUND-150,t:70}}
+  if(updateBoss(prevBottom))return;
   if(p.hurt)p.hurt--;
   /* reach the goal to finish the level */
   if(p.x+p.w>goal+20){
     const msg=`You found ${starsGot} of ${starsTotal} stars${secret.got?' and the secret star':''}.`;
     if(lv<THEMES.length-1){
       state='between';lv++;sfx.level();playSong('canon');
-      show('Level complete!',`${msg} Next up: ${THEMES[lv].name}. The questions get a little harder.`,'Keep going',false);
-      p=null;load(lv);
+      show('Level complete!',`${msg} Next up: ${THEMES[lv].name}, with a bigger yeti at the end. The questions get a little harder.`,'Keep going',false);
+      p=null;load(lv);saveProg();
     }else{
-      state='won';const isNew=endRun();finale(isNew);return;
+      state='won';const isNew=endRun();clearProg();finale(isNew);return;
     }
   }
 }
+/* ---------- yeti boss: stomp his head to beat him; he throws snowballs and blocks the way to the finish ---------- */
+function updateBoss(prevBottom){
+  const b=boss;if(!b)return false;
+  for(const sb of snowballs){sb.x+=sb.vx;sb.y+=sb.vy;sb.vy+=.25;if(sb.y>GROUND-8)sb.dead=1;
+    if(!sb.dead&&Math.abs(sb.x-(p.x+p.w/2))<20&&Math.abs(sb.y-(p.y+p.h/2))<28){sb.dead=1;
+      if(power&&power.id==='shield'){sfx.bump();toast={text:'Blocked!',x:sb.x,y:sb.y-30,t:35}}
+      else if(!p.hurt&&hurtHero(sb.x,30))return true}}
+  snowballs=snowballs.filter(sb=>!sb.dead);
+  if(b.dead){b.dead++;return false}
+  if(!b.fight&&p.x>b.ax-180){b.fight=true;sfx.over();toast={text:b.name+'!',x:b.x+b.w/2,y:GROUND-b.h-60,t:120}}
+  if(!b.fight)return false;
+  /* a wall of ice keeps you in until he's beaten */
+  if(p.x+p.w>b.bx){p.x=b.bx-p.w}
+  const cx=p.x+p.w/2,bc=b.x+b.w/2;
+  b.face=cx<bc?-1:1;
+  if(b.stun>0)b.stun--;
+  else{
+    b.x+=b.face*b.speed*(1+(b.max-b.hp)*.15);
+    b.x=Math.max(b.ax,Math.min(b.bx-b.w,b.x));
+    if(--b.throwT<=0){b.throwT=b.throwEvery;
+      const sx=bc+b.face*b.w*.45,sy=b.y-b.h*.75,T=58;
+      snowballs.push({x:sx,y:sy,vx:(cx-sx)/T,vy:((p.y+p.h/2)-sy)/T-.125*T});tone(220,.15,'triangle',0,.08,140)}
+    if(b.hop&&--b.hopT<=0&&b.y>=GROUND){b.hopT=b.hop;b.vy=-9}
+  }
+  if(b.vy||b.y<GROUND){b.y+=b.vy;b.vy+=.5;if(b.y>=GROUND){b.y=GROUND;b.vy=0;shake=14;tone(70,.3,'sine',0,.15,40)}}
+  const top=b.y-b.h;
+  /* stomp from above */
+  if(p.vy>0&&prevBottom<=top+18&&p.y+p.h>=top&&p.x+p.w>b.x+12&&p.x<b.x+b.w-12){
+    p.y=top-p.h;p.vy=-13;p.jumps=1;
+    if(!b.stun){b.hp--;b.stun=80;sfx.stomp();shake=10;
+      if(b.hp<=0){b.dead=1;snowballs=[];const pts=100*(lv+1);score+=pts;hudSync();sfx.win();
+        toast={text:`You beat the ${b.name.startsWith('The')?b.name.slice(4):b.name}! +${pts}`,x:bc,y:top-40,t:180}}
+      else{score+=25;hudSync();toast={text:`Ouch! ${b.hp} more`,x:bc,y:top-30,t:60}}
+    }
+    return false;
+  }
+  /* touching him anywhere else hurts */
+  if(!p.hurt&&p.x+p.w>b.x+14&&p.x<b.x+b.w-14&&p.y+p.h>top+20&&p.y<b.y){
+    if(power&&power.id==='shield'){p.vy=-8;p.x+=(cx<bc?-1:1)*60;p.hurt=30;sfx.bump();toast={text:'Bonk!',x:cx,y:p.y-30,t:40}}
+    else if(hurtHero(bc,70))return true;
+  }
+  return false;
+}
+function drawYeti(b){
+  if(b.dead>70)return;
+  const w=b.w,h=b.h,x=b.x,y=b.y,cx=x+w/2,f=b.face,sw=Math.sin(t/8)*(b.stun?0:6);
+  g.save();
+  if(b.dead){g.globalAlpha=Math.max(0,1-b.dead/70);g.translate(cx,y);g.rotate(-f*Math.min(1.5,b.dead/20));g.translate(-cx,-y)}
+  else if(b.stun&&Math.floor(b.stun/5)%2)g.globalAlpha=.5;
+  /* legs */
+  g.fillStyle='#d6e3f3';g.beginPath();g.roundRect(x+w*.16,y-h*.26,w*.26,h*.26,10);g.roundRect(x+w*.58,y-h*.26,w*.26,h*.26,10);g.fill();
+  /* arms swing */
+  g.fillStyle='#e9f1fb';
+  g.beginPath();g.ellipse(x+w*.06,y-h*.5+sw,w*.14,h*.26,.25,0,7);g.fill();
+  g.beginPath();g.ellipse(x+w*.94,y-h*.5-sw,w*.14,h*.26,-.25,0,7);g.fill();
+  /* shaggy body */
+  g.fillStyle='#f6f9ff';g.beginPath();g.ellipse(cx,y-h*.5,w*.44,h*.42,0,0,7);g.fill();
+  for(let k=0;k<11;k++){const a=Math.PI+k/10*Math.PI,rx=cx+Math.cos(a)*w*.44,ry=y-h*.52+Math.sin(a)*h*.42;
+    g.beginPath();g.moveTo(rx-8,ry+4);g.lineTo(rx+Math.cos(a)*12,ry+Math.sin(a)*14);g.lineTo(rx+8,ry+4);g.fill()}
+  /* horns */
+  g.strokeStyle='#c9a86a';g.lineWidth=Math.max(5,w*.05);g.lineCap='round';
+  g.beginPath();g.moveTo(cx-w*.2,y-h*.86);g.quadraticCurveTo(cx-w*.36,y-h*1.02,cx-w*.26,y-h*1.08);g.stroke();
+  g.beginPath();g.moveTo(cx+w*.2,y-h*.86);g.quadraticCurveTo(cx+w*.36,y-h*1.02,cx+w*.26,y-h*1.08);g.stroke();g.lineCap='butt';
+  /* face */
+  const fx_=cx+f*w*.06,fy=y-h*.66;
+  g.fillStyle='#8fb3d9';g.beginPath();g.ellipse(fx_,fy,w*.26,h*.17,0,0,7);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.arc(fx_-w*.1,fy-h*.04,w*.06,0,7);g.arc(fx_+w*.1,fy-h*.04,w*.06,0,7);g.fill();
+  g.fillStyle='#0b1638';g.beginPath();g.arc(fx_-w*.1+f*3,fy-h*.035,w*.03,0,7);g.arc(fx_+w*.1+f*3,fy-h*.035,w*.03,0,7);g.fill();
+  g.strokeStyle='#0b1638';g.lineWidth=Math.max(3,w*.03);g.beginPath();
+  g.moveTo(fx_-w*.17,fy-h*.12);g.lineTo(fx_-w*.04,fy-h*.08);g.moveTo(fx_+w*.17,fy-h*.12);g.lineTo(fx_+w*.04,fy-h*.08);g.stroke();
+  g.fillStyle='#3a1020';g.beginPath();g.ellipse(fx_,fy+h*.07,w*.12,h*(b.stun?.03:.05),0,0,7);g.fill();
+  g.fillStyle='#fff';for(let k=-1;k<=1;k+=2){g.beginPath();g.moveTo(fx_+k*w*.07-4,fy+h*.04);g.lineTo(fx_+k*w*.07+4,fy+h*.04);g.lineTo(fx_+k*w*.07,fy+h*.09);g.fill()}
+  if(b.stun&&!b.dead){g.fillStyle='#ffd23f';for(let k=0;k<3;k++){const a=t/10+k*2.1;star(cx+Math.cos(a)*w*.3,y-h*1.05+Math.sin(a)*8,8,'#ffd23f')}}
+  g.restore();
+}
+function drawArena(){
+  const b=boss;if(!b)return;
+  for(const sb of snowballs){g.fillStyle='#fff';g.beginPath();g.arc(sb.x,sb.y,10,0,7);g.fill();g.fillStyle='#c6d4f2';g.beginPath();g.arc(sb.x+3,sb.y+3,5,0,7);g.fill()}
+  if(!b.dead&&b.fight){
+    /* icy gate */
+    for(let k=0;k<5;k++){g.fillStyle=k%2?'#bfefff':'#9fe3ff';g.fillRect(b.bx+k*9,GROUND-240,8,240)}
+    g.fillStyle='rgba(255,255,255,.6)';g.fillRect(b.bx,GROUND-246,45,8);
+  }
+  drawYeti(b);
+}
+function bossBar(){
+  const b=boss;if(!b||b.dead||!b.fight)return;
+  const w=Math.min(520,W-80),x=(W-w)/2,y=50;
+  g.fillStyle='rgba(6,16,43,.8)';g.beginPath();g.roundRect(x-12,y-6,w+24,50,12);g.fill();
+  g.font='18px "Lilita One",sans-serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(b.name,W/2,y+14);
+  const seg=w/b.max;
+  for(let k=0;k<b.max;k++){g.fillStyle=k<b.hp?'#e8322f':'#22357a';g.beginPath();g.roundRect(x+k*seg+2,y+22,seg-4,14,5);g.fill()}
+}
+function checkpointFlags(){
+  for(const c of cps){if(c.x<cam-60||c.x>cam+W+60)continue;
+    g.fillStyle='#e9eef7';g.fillRect(c.x-3,GROUND-120,6,120);
+    const wave=Math.sin(t/8)*4;g.fillStyle=c.got?'#1f9d55':'#8a93a8';
+    g.beginPath();g.moveTo(c.x+3,GROUND-118);g.quadraticCurveTo(c.x+28,GROUND-112+wave,c.x+52,GROUND-104);g.lineTo(c.x+3,GROUND-88);g.fill();
+    if(c.got)star(c.x+20,GROUND-104,7,'#ffd23f')}
+}
+
 /* ---------- the finale: gift opens, tag from Lily, confetti, fireworks and a carol ---------- */
 const fin=$('finale'),fx=$('fx'),fg=fx.getContext('2d'),fstats=$('fstats');
 let fxOn=false,fxParts=[],fxLast=0,fxT=0;
@@ -776,7 +908,7 @@ function fxLoop(ts){
 }
 /* "We Wish You a Merry Christmas" (traditional) */
 const CAROL=[[392,1],[523,1],[523,.5],[587,.5],[523,.5],[494,.5],[440,1],[440,1],[440,1],[587,1],[587,.5],[659,.5],[587,.5],[523,.5],[494,1],[392,1],[392,1],[659,1],[659,.5],[698,.5],[659,.5],[587,.5],[523,1],[440,1],[392,.5],[392,.5],[440,1],[587,1],[494,1],[523,2.5]];
-function carol(start){let at=start;for(const [f,b] of CAROL){tone(f,b*.3,'triangle',at,.09);tone(f/2,b*.3,'sine',at,.05);at+=b*.32}}
+function carol(start){const a=audio();if(!a)return;let at=a.currentTime+start;for(const [f,b] of CAROL){noteAt(f,b*.3,at,'triangle',.09);noteAt(f/2,b*.3,at,'sine',.05);at+=b*.32}}
 function finale(isNew){
   clearInput();stopMusic();
   fstats.textContent=`You made it to Santa's workshop with ${score} points${isNew?', a new high score,':''} and found ${secretsFound} of ${THEMES.length} secret stars.`;
@@ -1009,7 +1141,7 @@ function drawToast(){
   const a=Math.min(1,toast.t/25),rise=(1-a)*20;
   g.globalAlpha=a;g.font='28px "Lilita One",sans-serif';g.textAlign='center';
   g.lineWidth=6;g.strokeStyle='#0b1638';
-  const x=Math.max(cam+110,Math.min(cam+W-110,toast.x)),y=Math.max(70,toast.y-30-rise);
+  const tw=Math.min(W-20,g.measureText(toast.text).width),x=Math.max(cam+tw/2+12,Math.min(cam+W-tw/2-12,toast.x)),y=Math.max(110,toast.y-30-rise);
   g.strokeText(toast.text,x,y);g.fillStyle='#ffd23f';g.fillText(toast.text,x,y);
   g.globalAlpha=1;
 }
@@ -1024,19 +1156,23 @@ function draw(){
   const s=cv.width/W;
   g.setTransform(s,0,0,cv.height/H,0,0);
   sky();
-  g.save();g.translate(-Math.round(cam),0);
+  if(shake>0)shake--;
+  const sx=shake?(Math.random()-.5)*shake:0,sy=shake?(Math.random()-.5)*shake*.6:0;
+  g.save();g.translate(-Math.round(cam)+sx,sy);
   const vis=o=>o.x>cam-260&&o.x<cam+W+260;
   plats.forEach((q,i)=>{if(q.x+q.w>cam-40&&q.x<cam+W+40)platform(q,i)});
   ground();
   trees.forEach((q,i)=>{if(vis(q))xmasTree(q,i)});
   if(goal>cam-260&&goal<cam+W+60)goalPost();
+  checkpointFlags();
   secretStar();
   for(const st of stars)if(!st.got&&vis(st)){const b=Math.sin(t/12+st.x)*3;
     g.fillStyle='rgba(255,210,63,.22)';g.beginPath();g.arc(st.x,st.y+b,20,0,7);g.fill();star(st.x,st.y+b,13,'#ffd23f',t/60)}
   men.forEach(m=>{if(vis(m))snowman(m)});
+  drawArena();
   hero();drawToast();
   g.restore();
-  snowFall();progress();
+  snowFall();progress();bossBar();
 }
 
 /* fixed 60 steps a second, so the game runs the same speed on 60Hz and 120Hz iPhones */
@@ -1049,7 +1185,10 @@ function loop(ts){
 }
 document.addEventListener('visibilitychange',()=>{last=0;acc=0;clearInput();try{if(ac){if(document.hidden)ac.suspend();else ac.resume()}}catch(e){}});
 
-/* posed opening scene */
+/* posed opening scene, and a Continue button if there's a saved game */
+const fresh=$('fresh');let saved=readProg();
+if(saved&&(saved.lv>0||saved.cp>0)){go.textContent=`Continue: Level ${saved.lv+1}`;fresh.hidden=false}else saved=null;
+fresh.addEventListener('click',()=>{saved=null;clearProg();fresh.hidden=true;go.textContent='Play';go.click()});
 load(0);p.x=330;p.y=250;p.on=false;p.face=1;
 bestLine();
 sizeStage();
